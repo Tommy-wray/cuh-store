@@ -1,0 +1,428 @@
+{%- liquid
+  assign menu = section.settings.menu
+  assign logo_size = section.settings.logo_size
+-%}
+<script src="{{ 'cuh-header.js' | asset_url }}" type="module" fetchpriority="low"></script>
+
+<cuh-header class="cuh-header">
+  <div class="cuh-header__inner">
+    <div class="cuh-header__start">
+      <button
+        type="button"
+        class="cuh-header__menu-toggle"
+        aria-expanded="false"
+        aria-controls="CuhDrawer-{{ section.id }}"
+        aria-label="{{ 'accessibility.menu' | t }}"
+        data-cuh-drawer-open
+      >
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true" focusable="false">
+          <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      {%- if menu.links.size > 0 -%}
+        <nav class="cuh-header__nav" aria-label="{{ 'accessibility.header_navigation_label' | t }}">
+          <ul class="cuh-header__list" role="list">
+            {%- for link in menu.links -%}
+              <li>
+                <a
+                  class="cuh-header__link"
+                  href="{{ link.url }}"
+                  {% if link.current %}aria-current="page"{% endif %}
+                >
+                  {{- link.title -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    </div>
+
+    <a class="cuh-header__logo" href="{{ routes.root_url }}">
+      {%- render 'cuh-logo', size: logo_size, label: shop.name -%}
+    </a>
+
+    <div class="cuh-header__end">
+      <ul class="cuh-header__list cuh-header__list--actions" role="list">
+        {%- if section.settings.search_label != blank -%}
+          <li>
+            <a class="cuh-header__link" href="{{ routes.search_url }}">{{ section.settings.search_label }}</a>
+          </li>
+        {%- endif -%}
+        {%- if shop.customer_accounts_enabled and section.settings.account_label != blank -%}
+          <li>
+            <a class="cuh-header__link" href="{{ routes.account_url }}">{{ section.settings.account_label }}</a>
+          </li>
+        {%- endif -%}
+        <li>
+          <a class="cuh-header__link" href="{{ routes.cart_url }}">
+            {{- section.settings.bag_label }} (<span data-cuh-cart-count>{{ cart.item_count }}</span>)
+          </a>
+        </li>
+      </ul>
+
+      <a
+        class="cuh-header__bag-icon"
+        href="{{ routes.cart_url }}"
+        aria-label="{{ section.settings.bag_label | escape }}, {{ 'accessibility.cart_count' | t }}: {{ cart.item_count }}"
+        data-cuh-cart-link
+        data-cuh-cart-label="{{ section.settings.bag_label | escape }}, {{ 'accessibility.cart_count' | t | escape }}: "
+      >
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true" focusable="false">
+          <path d="M4.5 7.5h13l-1 11h-11l-1-11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8 9.5V6.5a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="cuh-header__bag-count" aria-hidden="true" data-cuh-cart-count>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+
+  <dialog
+    id="CuhDrawer-{{ section.id }}"
+    class="cuh-drawer"
+    aria-label="{{ 'accessibility.menu' | t }}"
+  >
+    <div class="cuh-drawer__panel">
+      <div class="cuh-drawer__head">
+        {%- render 'cuh-logo', size: logo_size, label: shop.name -%}
+        <button
+          type="button"
+          class="cuh-drawer__close"
+          aria-label="{{ 'accessibility.close_dialog' | t }}"
+          data-cuh-drawer-close
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+            <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="cuh-drawer__nav" aria-label="{{ 'accessibility.header_navigation_label' | t }}">
+        <ul class="cuh-drawer__list" role="list">
+          {%- for link in menu.links -%}
+            <li>
+              <a class="cuh-drawer__link" href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>
+                {{- link.title -}}
+              </a>
+              {%- if link.links.size > 0 -%}
+                <ul class="cuh-drawer__sublist" role="list">
+                  {%- for child in link.links -%}
+                    <li>
+                      <a class="cuh-drawer__sublink" href="{{ child.url }}" {% if child.current %}aria-current="page"{% endif %}>
+                        {{- child.title -}}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        <ul class="cuh-drawer__list cuh-drawer__list--secondary" role="list">
+          {%- if section.settings.search_label != blank -%}
+            <li><a class="cuh-drawer__sublink" href="{{ routes.search_url }}">{{ section.settings.search_label }}</a></li>
+          {%- endif -%}
+          {%- if shop.customer_accounts_enabled and section.settings.account_label != blank -%}
+            <li><a class="cuh-drawer__sublink" href="{{ routes.account_url }}">{{ section.settings.account_label }}</a></li>
+          {%- endif -%}
+          <li>
+            <a class="cuh-drawer__sublink" href="{{ routes.cart_url }}">
+              {{- section.settings.bag_label }} (<span data-cuh-cart-count>{{ cart.item_count }}</span>)
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </dialog>
+</cuh-header>
+
+{% stylesheet %}
+  .cuh-header {
+    display: block;
+    background: var(--cuh-bg);
+    border-bottom: 1px solid var(--cuh-border);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+  }
+
+  .cuh-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 20px 56px;
+  }
+
+  .cuh-header__start {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .cuh-header__end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .cuh-header__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cuh-header__list--actions {
+    justify-content: flex-end;
+  }
+
+  .cuh-header__link,
+  .cuh-header__logo,
+  .cuh-header__bag-icon,
+  .cuh-header__menu-toggle,
+  .cuh-drawer__close,
+  .cuh-drawer__link,
+  .cuh-drawer__sublink {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .cuh-header__link {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .cuh-header__link:hover,
+  .cuh-header__link[aria-current='page'],
+  .cuh-header__bag-icon:hover,
+  .cuh-header__menu-toggle:hover,
+  .cuh-drawer__close:hover,
+  .cuh-drawer__link:hover,
+  .cuh-drawer__sublink:hover {
+    color: var(--cuh-copper);
+  }
+
+  .cuh-header a:focus-visible,
+  .cuh-header button:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .cuh-header__logo {
+    display: inline-flex;
+    justify-self: center;
+  }
+
+  .cuh-header__menu-toggle,
+  .cuh-drawer__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -11px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .cuh-header__menu-toggle,
+  .cuh-header__bag-icon {
+    display: none;
+  }
+
+  .cuh-header__bag-icon {
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -11px;
+  }
+
+  .cuh-header__bag-count {
+    position: absolute;
+    top: 6px;
+    right: 3px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: var(--cuh-radius-pill);
+    background: var(--cuh-copper);
+    color: #FFF6EC;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+  }
+
+  @media screen and (max-width: 749px) {
+    .cuh-header__inner {
+      padding: 14px 20px;
+    }
+
+    .cuh-header__nav,
+    .cuh-header__list--actions {
+      display: none;
+    }
+
+    .cuh-header__menu-toggle,
+    .cuh-header__bag-icon {
+      display: inline-flex;
+    }
+  }
+
+  /* Drawer */
+  .cuh-drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(86vw, 360px);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid var(--cuh-border);
+    background: var(--cuh-bg);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+    overflow-y: auto;
+  }
+
+  .cuh-drawer::backdrop {
+    background: rgb(42 29 22 / 0.4);
+  }
+
+  .cuh-drawer[open] {
+    animation: cuh-drawer-in 0.22s ease-out;
+  }
+
+  @keyframes cuh-drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cuh-drawer[open] {
+      animation: none;
+    }
+  }
+
+  .cuh-drawer__panel {
+    min-height: 100%;
+    padding: 18px 24px 32px;
+    box-sizing: border-box;
+  }
+
+  .cuh-drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--cuh-border);
+  }
+
+  .cuh-drawer__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cuh-drawer__list--secondary {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--cuh-border);
+  }
+
+  .cuh-drawer__link {
+    display: block;
+    padding: 12px 0;
+    font-family: var(--cuh-font-heading);
+    font-size: 24px;
+    line-height: 1.15;
+  }
+
+  .cuh-drawer__sublist {
+    margin: 0 0 8px;
+    padding: 0 0 0 14px;
+    list-style: none;
+  }
+
+  .cuh-drawer__sublink {
+    display: block;
+    padding: 8px 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .cuh-drawer a:focus-visible,
+  .cuh-drawer button:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CuH header",
+  "tag": "header",
+  "class": "cuh-header-section",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "range",
+      "id": "logo_size",
+      "label": "Logo size",
+      "min": 16,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "header",
+      "content": "Utility links"
+    },
+    {
+      "type": "text",
+      "id": "search_label",
+      "label": "Search label",
+      "default": "Search"
+    },
+    {
+      "type": "text",
+      "id": "account_label",
+      "label": "Account label",
+      "default": "Account",
+      "info": "Shown when customer accounts are enabled."
+    },
+    {
+      "type": "text",
+      "id": "bag_label",
+      "label": "Bag label",
+      "default": "Bag"
+    }
+  ],
+  "presets": [{ "name": "CuH header" }]
+}
+{% endschema %}

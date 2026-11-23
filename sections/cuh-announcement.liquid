@@ -1,0 +1,62 @@
+{%- if section.settings.text != blank -%}
+  <div class="cuh-announcement">
+    {%- if section.settings.link != blank -%}
+      <a class="cuh-announcement__text" href="{{ section.settings.link }}">{{ section.settings.text }}</a>
+    {%- else -%}
+      <p class="cuh-announcement__text">{{ section.settings.text }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .cuh-announcement {
+    background: var(--cuh-text);
+    color: var(--cuh-copper-light);
+    padding: 10px 16px;
+    text-align: center;
+  }
+
+  .cuh-announcement__text {
+    margin: 0;
+    color: inherit;
+    font-family: var(--cuh-font-body);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  a.cuh-announcement__text:hover {
+    text-decoration: underline;
+  }
+
+  a.cuh-announcement__text:focus-visible {
+    outline: 2px solid var(--cuh-copper-light);
+    outline-offset: 2px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CuH announcement bar",
+  "tag": "aside",
+  "class": "cuh-announcement-section",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "FREE UK DELIVERY OVER £40 · 30-DAY RETURNS · ENGRAVING AVAILABLE"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    }
+  ],
+  "presets": [{ "name": "CuH announcement bar" }]
+}
+{% endschema %}

@@ -1,0 +1,63 @@
+{% doc %}
+  CuH wordmark: "Cu" and "H" in the heading font, with the atomic numbers
+  29 and 1 sitting above the C and the H. All dimensions scale from `size`,
+  matching the brand doc's 22px reference (7px numbers, 8px top padding, 1px offsets).
+
+  @param {number} [size] - Logo font size in px (default 22)
+  @param {string} [color] - Any CSS colour (default var(--cuh-copper))
+  @param {string} [label] - Accessible name (default shop name)
+
+  @example
+  {% render 'cuh-logo', size: 16 %}
+{% enddoc %}
+{%- liquid
+  assign logo_size = size | default: 22 | append: '' | remove: 'px' | plus: 0
+  assign logo_color = color | default: 'var(--cuh-copper)'
+  assign logo_label = label | default: 'CuH'
+-%}
+<span
+  class="cuh-logo"
+  role="img"
+  aria-label="{{ logo_label | escape }}"
+  style="--cuh-logo-size: {{ logo_size }}px; --cuh-logo-color: {{ logo_color }};"
+>
+  <span class="cuh-logo__part">Cu<span class="cuh-logo__number" aria-hidden="true">29</span></span>
+  {%- comment -%}No whitespace between parts.{%- endcomment -%}
+  <span class="cuh-logo__part">H<span class="cuh-logo__number" aria-hidden="true">1</span></span>
+</span>
+
+{% stylesheet %}
+  .cuh-logo {
+    /* 22px reference: padding 8px, number 7px, offsets 1px. */
+    --cuh-logo-unit: calc(var(--cuh-logo-size, 22px) / 22);
+
+    display: inline-block;
+    color: var(--cuh-logo-color, var(--cuh-copper));
+    padding-top: calc(var(--cuh-logo-unit) * 8);
+    font-family: var(--cuh-font-heading);
+    font-weight: 400;
+    font-size: var(--cuh-logo-size, 22px);
+    line-height: 0.85;
+    white-space: nowrap;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .cuh-logo__part {
+    position: relative;
+    display: inline-block;
+    line-height: 0.85;
+  }
+
+  .cuh-logo__number {
+    position: absolute;
+    left: calc(var(--cuh-logo-unit) * 1);
+    bottom: 100%;
+    margin-bottom: calc(var(--cuh-logo-unit) * 1);
+    font-family: var(--cuh-font-body);
+    font-size: calc(var(--cuh-logo-size, 22px) * 0.32);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+{% endstylesheet %}

@@ -11,10 +11,10 @@
   "current": {
     "logo_height": 36,
     "logo_height_mobile": 28,
-    "type_body_font": "inter_n4",
-    "type_subheading_font": "inter_n5",
-    "type_heading_font": "inter_n7",
-    "type_accent_font": "inter_n7",
+    "type_body_font": "figtree_n4",
+    "type_subheading_font": "figtree_n6",
+    "type_heading_font": "caprasimo_n4",
+    "type_accent_font": "caprasimo_n4",
     "type_size_paragraph": "14",
     "type_line_height_paragraph": "body-loose",
     "type_font_h1": "heading",
@@ -77,8 +77,8 @@
     "palette_input_border": "{{ settings.color_palette.color3 }}",
     "palette_variant_border": "{{ settings.color_palette.color3 }}",
     "color_palette": {
-      "background": "#ffffff",
-      "foreground": "#000000",
+      "background": "#F6EFE3",
+      "foreground": "#2A1D16",
       "color1": "#333333",
       "color2": "#EEF1EA",
       "color3": "#DFDFDF"
@@ -88,10 +88,10 @@
     "Default": {
       "logo_height": 36,
       "logo_height_mobile": 28,
-      "type_body_font": "inter_n4",
-      "type_subheading_font": "inter_n5",
-      "type_heading_font": "inter_n7",
-      "type_accent_font": "inter_n7",
+      "type_body_font": "figtree_n4",
+      "type_subheading_font": "figtree_n6",
+      "type_heading_font": "caprasimo_n4",
+      "type_accent_font": "caprasimo_n4",
       "type_size_paragraph": "14",
       "type_line_height_paragraph": "body-loose",
       "type_font_h1": "heading",
@@ -153,8 +153,8 @@
       "palette_input_border": "{{ settings.color_palette.color3 }}",
       "palette_variant_border": "{{ settings.color_palette.color3 }}",
       "color_palette": {
-        "background": "#ffffff",
-        "foreground": "#000000",
+        "background": "#F6EFE3",
+        "foreground": "#2A1D16",
         "color1": "#333333",
         "color2": "#EEF1EA",
         "color3": "#DFDFDF"

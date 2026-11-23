@@ -1,0 +1,450 @@
+{%- liquid
+  assign s = section.settings
+  assign card_product = s.card_product
+-%}
+<div class="cuh-hero">
+  <div class="cuh-hero__content">
+    {%- if s.eyebrow != blank -%}
+      <p class="cuh-hero__eyebrow">{{ s.eyebrow }}</p>
+    {%- endif -%}
+
+    {%- if s.heading != blank -%}
+      <h1 class="cuh-hero__heading">{{ s.heading }}</h1>
+    {%- endif -%}
+
+    {%- if s.subtext != blank -%}
+      <p class="cuh-hero__subtext">{{ s.subtext }}</p>
+    {%- endif -%}
+
+    {%- if s.primary_label != blank or s.secondary_label != blank -%}
+      <div class="cuh-hero__buttons">
+        {%- if s.primary_label != blank -%}
+          <a class="cuh-button cuh-button--primary" href="{{ s.primary_link | default: routes.all_products_collection_url }}">
+            {{- s.primary_label -}}
+          </a>
+        {%- endif -%}
+        {%- if s.secondary_label != blank -%}
+          <a class="cuh-button cuh-button--secondary" href="{{ s.secondary_link | default: '#' }}">
+            {{- s.secondary_label -}}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <dl class="cuh-hero__stats">
+        {%- for block in section.blocks -%}
+          <div class="cuh-hero__stat" {{ block.shopify_attributes }}>
+            <dt class="cuh-hero__stat-label">{{ block.settings.label }}</dt>
+            <dd class="cuh-hero__stat-value">{{ block.settings.value }}</dd>
+          </div>
+        {%- endfor -%}
+      </dl>
+    {%- endif -%}
+  </div>
+
+  <div class="cuh-hero__media-wrap">
+    <div class="cuh-hero__media">
+      {%- if s.image != blank -%}
+        {{
+          s.image
+          | image_url: width: 1600
+          | image_tag:
+            class: 'cuh-hero__image',
+            loading: 'eager',
+            fetchpriority: 'high',
+            widths: '600, 800, 1000, 1200, 1400, 1600',
+            sizes: '(min-width: 990px) 48vw, 100vw'
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'cuh-hero__placeholder' }}
+      {%- endif -%}
+    </div>
+
+    {%- liquid
+      if card_product != blank
+        assign card_title = card_product.title
+        if card_product.price_varies
+          assign card_detail = card_product.price_min | money
+          assign card_detail = s.card_price_prefix | append: ' ' | append: card_detail
+        else
+          assign card_detail = card_product.price | money
+        endif
+      else
+        assign card_title = s.card_title
+        assign card_detail = s.card_detail
+      endif
+    -%}
+    {%- if card_title != blank or card_detail != blank -%}
+      {%- if card_product != blank -%}
+        <a class="cuh-hero__card cuh-hero__card--link" href="{{ card_product.url }}">
+      {%- else -%}
+        <div class="cuh-hero__card">
+      {%- endif -%}
+      {%- render 'cuh-logo', size: 16 -%}
+      <span class="cuh-hero__card-text">
+        <span class="cuh-hero__card-title">{{ card_title }}</span>
+        <span class="cuh-hero__card-detail">{{ card_detail }}</span>
+      </span>
+      {%- if card_product != blank -%}
+        </a>
+      {%- else -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .cuh-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 64px;
+    align-items: center;
+    padding: 80px 56px 72px;
+    background: var(--cuh-bg);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+  }
+
+  .cuh-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .cuh-hero__content > * {
+    margin: 0;
+  }
+
+  .cuh-hero__eyebrow {
+    color: var(--cuh-copper);
+    font-family: var(--cuh-font-body);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .cuh-hero__heading {
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-heading);
+    font-weight: 400;
+    font-size: clamp(44px, 6vw, 76px);
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    text-wrap: balance;
+  }
+
+  .cuh-hero__subtext {
+    max-width: 470px;
+    color: var(--cuh-muted);
+    font-family: var(--cuh-font-body);
+    font-size: 19px;
+    line-height: 1.6;
+  }
+
+  .cuh-hero__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cuh-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 30px;
+    border: 1.5px solid var(--cuh-copper);
+    border-radius: var(--cuh-radius-pill);
+    font-family: var(--cuh-font-body);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .cuh-button--primary {
+    background: var(--cuh-copper);
+    color: #FFF6EC;
+  }
+
+  .cuh-button--primary:hover {
+    background: var(--cuh-text);
+    border-color: var(--cuh-text);
+  }
+
+  .cuh-button--secondary {
+    background: transparent;
+    color: var(--cuh-copper);
+  }
+
+  .cuh-button--secondary:hover {
+    background: var(--cuh-copper);
+    color: #FFF6EC;
+  }
+
+  .cuh-button:focus-visible,
+  .cuh-hero__card--link:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  .cuh-hero__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 28px;
+    align-self: stretch;
+    padding-top: 24px;
+    border-top: 1px solid var(--cuh-border);
+  }
+
+  .cuh-hero__stat {
+    display: flex;
+    flex-direction: column-reverse; /* number over label, label stays the <dt> */
+    gap: 4px;
+  }
+
+  .cuh-hero__stat-value {
+    margin: 0;
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-heading);
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .cuh-hero__stat-label {
+    color: var(--cuh-muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .cuh-hero__media-wrap {
+    position: relative;
+    min-width: 0;
+  }
+
+  .cuh-hero__media {
+    position: relative;
+    height: 580px;
+    border-radius: var(--cuh-radius-media);
+    overflow: hidden;
+    background: var(--cuh-placeholder-bg);
+  }
+
+  .cuh-hero__image,
+  .cuh-hero__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cuh-hero__image {
+    object-fit: cover;
+  }
+
+  .cuh-hero__placeholder {
+    fill: rgb(42 29 22 / 0.16);
+  }
+
+  .cuh-hero__card {
+    position: absolute;
+    left: -28px;
+    bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    background: var(--cuh-bg);
+    border: 1px solid var(--cuh-border);
+    border-radius: 18px;
+    box-shadow: 0 18px 40px -12px rgb(42 29 22 / 0.28);
+    color: var(--cuh-text);
+    text-decoration: none;
+  }
+
+  .cuh-hero__card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cuh-hero__card-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .cuh-hero__card-detail {
+    color: var(--cuh-muted);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .cuh-hero__card--link:hover .cuh-hero__card-title {
+    color: var(--cuh-copper);
+  }
+
+  @media screen and (max-width: 989px) {
+    .cuh-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 48px;
+      padding: 48px 24px 56px;
+    }
+
+    .cuh-hero__media {
+      height: clamp(380px, 100vw, 580px);
+    }
+
+    .cuh-hero__card {
+      left: 16px;
+      bottom: 16px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .cuh-hero {
+      padding: 40px 20px 48px;
+      gap: 40px;
+    }
+
+    .cuh-hero__subtext {
+      font-size: 17px;
+    }
+
+    .cuh-hero__media {
+      border-radius: 24px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CuH hero",
+  "tag": "section",
+  "class": "cuh-hero-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "ELEMENT 29 · PURE COPPER"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Drink from pure copper, every day."
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "Handcrafted copper bottles for people who care what goes into their water. No plastic, no lining, nothing else."
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "primary_label",
+      "label": "Primary button label",
+      "default": "Shop bottles"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "Primary button link",
+      "default": "/collections/all"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "Secondary button label",
+      "default": "Why copper"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Shown at 580px tall, cropped to fill. Loaded eagerly as the page's main image."
+    },
+    {
+      "type": "header",
+      "content": "Product card"
+    },
+    {
+      "type": "product",
+      "id": "card_product",
+      "label": "Product",
+      "info": "When set, the card shows this product's title and price and links to it."
+    },
+    {
+      "type": "text",
+      "id": "card_title",
+      "label": "Title (no product selected)",
+      "default": "The Engraved"
+    },
+    {
+      "type": "text",
+      "id": "card_detail",
+      "label": "Detail (no product selected)",
+      "default": "1000 ml · from £55"
+    },
+    {
+      "type": "text",
+      "id": "card_price_prefix",
+      "label": "Price prefix when variants differ in price",
+      "default": "from"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Number",
+          "default": "99.9%"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "pure copper"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "CuH hero",
+      "blocks": [
+        { "type": "stat", "settings": { "value": "99.9%", "label": "pure copper" } },
+        { "type": "stat", "settings": { "value": "0", "label": "plastic parts" } },
+        { "type": "stat", "settings": { "value": "30", "label": "day returns" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,45 @@
+{% doc %}
+  CuH brand tokens: colour, type and shape custom properties plus global base styles.
+  Rendered once in layout/theme.liquid, after Horizon's own variables so these win.
+
+  Fonts come from Shopify's font library via the theme typography settings
+  (body = Figtree / figtree_n4, heading = Caprasimo / caprasimo_n4), so they stay
+  editable in Theme settings > Typography.
+{% enddoc %}
+{%- liquid
+  assign cuh_body_font = settings.type_body_font
+  assign cuh_heading_font = settings.type_heading_font
+  assign cuh_body_500 = cuh_body_font | font_modify: 'weight', '500'
+  assign cuh_body_600 = cuh_body_font | font_modify: 'weight', '600'
+  assign cuh_body_700 = cuh_body_font | font_modify: 'weight', '700'
+-%}
+{% style %}
+  {{ cuh_heading_font | font_face: font_display: 'swap' }}
+  {{ cuh_body_font | font_face: font_display: 'swap' }}
+  {%- if cuh_body_500 %}{{ cuh_body_500 | font_face: font_display: 'swap' }}{% endif -%}
+  {%- if cuh_body_600 %}{{ cuh_body_600 | font_face: font_display: 'swap' }}{% endif -%}
+  {%- if cuh_body_700 %}{{ cuh_body_700 | font_face: font_display: 'swap' }}{% endif %}
+
+  :root {
+    --cuh-bg: #F6EFE3;
+    --cuh-panel: #FFFAF2;
+    --cuh-text: #2A1D16;
+    --cuh-muted: #6E5D50;
+    --cuh-copper: #9A4C27;
+    --cuh-copper-light: #E0A07A;
+    --cuh-border: #9A4C2733;
+    --cuh-placeholder-bg: #e4e3e7;
+
+    --cuh-font-heading: {{ cuh_heading_font.family }}, {{ cuh_heading_font.fallback_families }};
+    --cuh-font-body: {{ cuh_body_font.family }}, {{ cuh_body_font.fallback_families }};
+
+    --cuh-radius-pill: 999px;
+    --cuh-radius-media: 32px;
+  }
+
+  body {
+    background: var(--cuh-bg);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+  }
+{% endstyle %}
