@@ -1,0 +1,1941 @@
+{%- liquid
+  assign s = section.settings
+  assign p = closest.product
+  if request.visual_preview_mode and p == blank
+    assign p = collections.all.products.first
+  endif
+
+  assign variant = p.selected_or_first_available_variant
+  assign form_id = 'CuhProductForm-' | append: section.id
+
+  # Add-to-bag state, mirroring Horizon's buy-buttons block.
+  assign can_add = false
+  assign add_text = s.unavailable_label
+  if variant
+    if variant.available
+      assign can_add = true
+      assign add_text = s.add_label
+    else
+      assign add_text = s.sold_out_label
+    endif
+  endif
+
+  # Sticky bar: add when possible; otherwise send people to the picker if there is a choice to make.
+  assign sticky_mode = 'disabled'
+  assign sticky_text = add_text
+  if can_add
+    assign sticky_mode = 'add'
+  elsif p.has_only_default_variant == false
+    assign sticky_mode = 'choose'
+    assign sticky_text = s.choose_label
+  endif
+
+  assign on_sale = false
+  if variant.compare_at_price > variant.price
+    assign on_sale = true
+    assign save_percent = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
+  endif
+
+  # media_ratio_num (width / height) lets CSS derive the gallery width from its height cap.
+  case s.media_ratio
+    when 'square'
+      assign media_ratio = '1 / 1'
+      assign media_ratio_num = 1
+    when 'tall'
+      assign media_ratio = '3 / 4'
+      assign media_ratio_num = 0.75
+    when 'adapt'
+      assign media_ratio = p.featured_media.aspect_ratio | default: 0.8
+      assign media_ratio_num = media_ratio
+    else
+      assign media_ratio = '4 / 5'
+      assign media_ratio_num = 0.8
+  endcase
+
+  # `sizes` for the main image: its width is the column width or, when the ~70svh height cap binds
+  # first, cap x ratio (approximated here as 70vh x ratio; landscape phones cap at ~100vh x ratio).
+  assign media_vh = media_ratio_num | times: 70 | round
+  assign media_vh_land = media_ratio_num | times: 100 | round
+  capture media_sizes
+    echo '(orientation: landscape) and (max-height: 500px) and (min-width: 560px) min(47vw, ' | append: media_vh_land | append: 'vh), '
+    echo '(min-width: 1440px) min(728px, ' | append: media_vh | append: 'vh), '
+    echo '(min-width: 750px) min(47vw, ' | append: media_vh | append: 'vh), '
+    echo 'min(calc(100vw - 40px), ' | append: media_vh | append: 'vh)'
+  endcapture
+
+  assign sticky_image = variant.featured_media.preview_image | default: p.featured_media.preview_image
+-%}
+{%- render 'cuh-button-styles' -%}
+{%- render 'cuh-accordion-styles' -%}
+<script src="{{ 'cuh-product.js' | asset_url }}" type="module"></script>
+
+{%- if p != blank -%}
+  <script type="application/ld+json">
+    {{ p | structured_data }}
+  </script>
+{%- endif -%}
+
+<cuh-product
+  class="cuh-product"
+  data-section-id="{{ section.id }}"
+  data-product-id="{{ p.id }}"
+  style="--cuh-media-ratio: {{ media_ratio }}; --cuh-media-ratio-num: {{ media_ratio_num }}; --cuh-media-fit: {{ s.media_fit }};"
+>
+  <div class="cuh-product__grid">
+    {%- comment -%} Media {%- endcomment -%}
+    <div class="cuh-product__col cuh-product__col--media" data-cuh-sticky-col>
+      <cuh-product-gallery class="cuh-product__gallery">
+        <div
+          class="cuh-product__track"
+          data-cuh-track
+          tabindex="0"
+          role="region"
+          aria-label="{{ 'accessibility.slideshow' | t }}"
+        >
+          {%- if p.media.size > 0 -%}
+            {%- for media in p.media -%}
+              <div
+                class="cuh-product__slide"
+                id="CuhMedia-{{ section.id }}-{{ media.id }}"
+                data-cuh-slide
+                data-media-id="{{ media.id }}"
+                role="group"
+                aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length }}"
+              >
+                {%- if media.media_type == 'image' -%}
+                  {%- liquid
+                    if forloop.first
+                      assign img_loading = 'eager'
+                      assign img_priority = 'high'
+                    else
+                      assign img_loading = 'lazy'
+                      assign img_priority = 'auto'
+                    endif
+                  -%}
+                  {{
+                    media
+                    | image_url: width: 1800
+                    | image_tag:
+                      class: 'cuh-product__image',
+                      loading: img_loading,
+                      fetchpriority: img_priority,
+                      widths: '500, 700, 900, 1100, 1300, 1500, 1800',
+                      sizes: media_sizes,
+                      alt: media.alt
+                  }}
+                {%- else -%}
+                  {{- media | media_tag: image_size: '1500x', class: 'cuh-product__image' -}}
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for i in (1..3) -%}
+              {%- assign placeholder_name = 'product-' | append: i -%}
+              <div class="cuh-product__slide" data-cuh-slide role="group" aria-label="{{ 'accessibility.slide_status' | t: index: i, length: 3 }}">
+                {{ placeholder_name | placeholder_svg_tag: 'cuh-product__placeholder' }}
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+
+        {%- liquid
+          assign thumb_count = 3
+          if p.media.size > 0
+            assign thumb_count = p.media.size
+          endif
+        -%}
+        {%- if thumb_count > 1 -%}
+          <ul class="cuh-product__thumbs" role="list">
+            {%- for i in (1..thumb_count) -%}
+              {%- assign media_index = forloop.index0 -%}
+              {%- assign media = p.media[media_index] -%}
+              <li>
+                <button
+                  type="button"
+                  class="cuh-product__thumb"
+                  data-cuh-thumb
+                  aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length }}"
+                  {% if media %}aria-controls="CuhMedia-{{ section.id }}-{{ media.id }}"{% endif %}
+                  aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                >
+                  {%- if media -%}
+                    {{
+                      media.preview_image
+                      | image_url: width: 180
+                      | image_tag: class: 'cuh-product__thumb-image', loading: 'lazy', widths: '90, 180', sizes: 'min(72px, 16vw)', alt: ''
+                    }}
+                  {%- else -%}
+                    {%- assign placeholder_name = 'product-' | append: i -%}
+                    {{ placeholder_name | placeholder_svg_tag: 'cuh-product__placeholder' }}
+                  {%- endif -%}
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </cuh-product-gallery>
+    </div>
+
+    {%- comment -%} Details {%- endcomment -%}
+    <div class="cuh-product__col cuh-product__col--info" data-cuh-sticky-col>
+      <div class="cuh-product__info">
+        {%- liquid
+          if s.eyebrow_source == 'vendor'
+            assign eyebrow = p.vendor
+          elsif s.eyebrow_source == 'custom'
+            assign eyebrow = s.eyebrow
+          else
+            assign eyebrow = blank
+          endif
+        -%}
+        {%- comment -%}
+          Ratings come only from the standard review metafields (reviews.rating / reviews.rating_count)
+          written by review apps or set by hand from real reviews. Customers see nothing without them.
+          In the theme editor an example is shown so the placement can be seen; it never reaches the storefront.
+        {%- endcomment -%}
+        {%- liquid
+          assign rating = p.metafields.reviews.rating.value
+          assign rating_count = p.metafields.reviews.rating_count.value
+          assign rating_preview = false
+          if rating == blank and request.design_mode
+            assign rating_preview = true
+          endif
+        -%}
+        {%- if s.show_rating and rating != blank -%}
+          {%- liquid
+            assign rating_value = rating.rating | times: 1.0
+            assign rating_scale = rating.scale_max | times: 1.0
+            if rating_scale <= 0
+              assign rating_scale = 5.0
+            endif
+            assign rating_percent = rating_value | divided_by: rating_scale | times: 100 | round: 1
+            assign rating_out_of_five = rating_value | divided_by: rating_scale | times: 5 | round: 1
+          -%}
+          <div class="cuh-product__rating">
+            <span
+              class="cuh-product__stars"
+              role="img"
+              aria-label="{{ 'accessibility.rating' | t: rating: rating_out_of_five }}"
+              style="--cuh-rating: {{ rating_percent }}%;"
+            ></span>
+            <span class="cuh-product__rating-text">
+              <span aria-hidden="true">{{ rating_out_of_five }}</span>
+              {%- if rating_count != blank and rating_count > 0 %}
+                ({{ rating_count }} {{ s.rating_count_label }})
+              {%- endif -%}
+            </span>
+          </div>
+        {%- elsif s.show_rating and rating_preview -%}
+          <div class="cuh-product__rating cuh-product__rating--preview">
+            <span class="cuh-product__stars" aria-hidden="true" style="--cuh-rating: 90%;"></span>
+            <span class="cuh-product__rating-text">{{ s.rating_preview_note }}</span>
+          </div>
+        {%- endif -%}
+
+        {%- if eyebrow != blank -%}
+          <p class="cuh-product__eyebrow">{{ eyebrow }}</p>
+        {%- endif -%}
+
+        <h1 class="cuh-product__title">{{ p.title | default: s.placeholder_title }}</h1>
+
+        <div class="cuh-product__price" data-cuh-sync="price">
+          {%- if p != blank -%}
+            {%- if on_sale -%}
+              <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
+            {%- endif -%}
+            <span class="cuh-product__price-current">{{ variant.price | money }}</span>
+            {%- if on_sale -%}
+              <s class="cuh-product__price-compare">
+                <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
+                {{- variant.compare_at_price | money -}}
+              </s>
+              {%- if s.sale_badge != blank -%}
+                <span class="cuh-product__badge">{{ s.sale_badge | replace: '[percent]', save_percent }}</span>
+              {%- endif -%}
+            {%- endif -%}
+            {%- if variant.unit_price_measurement -%}
+              <small class="cuh-product__unit-price">
+                <span class="visually-hidden">{{ 'accessibility.unit_price' | t }}</span>
+                {{- variant.unit_price | money }}/
+                {%- if variant.unit_price_measurement.reference_value != 1 -%}
+                  {{- variant.unit_price_measurement.reference_value -}}
+                {%- endif -%}
+                {{- variant.unit_price_measurement.reference_unit -}}
+              </small>
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+
+        {%- if p.description != blank and s.description_mode != 'none' -%}
+          {%- if s.description_mode == 'full' -%}
+            <div class="cuh-product__description cuh-rte">{{ p.description }}</div>
+          {%- else -%}
+            <p class="cuh-product__description">{{ p.description | replace: '</p>', '</p> ' | replace: '<br>', ' ' | strip_html | strip | truncatewords: s.excerpt_words }}</p>
+          {%- endif -%}
+        {%- endif -%}
+
+        {%- if p != blank -%}
+          {%- unless p.has_only_default_variant -%}
+            <variant-picker
+              id="{{ section.id }}-picker"
+              class="cuh-product__picker"
+              data-section-id="{{ section.id }}"
+              data-product-id="{{ p.id }}"
+              data-product-handle="{{ p.handle }}"
+              data-product-title="{{ p.title | escape }}"
+              data-block-id="{{ section.id }}-picker"
+              data-product-url="{{ p.url }}"
+              ref="mainVariantPicker"
+              {% if product.id == p.id %}
+                data-template-product-match="true"
+              {% endif %}
+              data-cuh-picker
+            >
+              <form class="cuh-product__picker-form">
+                {%- for product_option in p.options_with_values -%}
+                  {%- assign fieldset_index = forloop.index0 -%}
+                  <fieldset
+                    class="cuh-product__option"
+                    data-fieldset-index="{{ fieldset_index }}"
+                    ref="fieldsets[]"
+                  >
+                    <legend class="cuh-product__option-name">
+                      {{- product_option.name | escape -}}
+                      <span class="cuh-product__option-value">{{ product_option.selected_value }}</span>
+                    </legend>
+                    <div class="cuh-product__pills">
+                      {%- for product_option_value in product_option.values -%}
+                        <label class="cuh-product__pill">
+                          <input
+                            type="radio"
+                            class="cuh-product__pill-input"
+                            name="{{ product_option.name | escape }}-{{ section.id }}-{{ p.id }}"
+                            value="{{ product_option_value | escape }}"
+                            aria-label="{{ product_option_value.name | escape }}{% if product_option_value.available == false %} - {{ 'products.product.sold_out' | t }}{% endif %}"
+                            {% if product_option_value.available == false %}
+                              aria-disabled="true"
+                            {% endif %}
+                            data-previous-checked="false"
+                            data-fieldset-index="{{ fieldset_index }}"
+                            data-input-index="{{ forloop.index0 }}"
+                            data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
+                            data-option-name="{{ product_option.name | escape }}"
+                            data-option-value-id="{{ product_option_value.id }}"
+                            data-option-available="{{ product_option_value.available }}"
+                            data-connected-product-url="{{ product_option_value.product_url }}"
+                            {% if product_option_value.variant.id %}
+                              data-variant-id="{{ product_option_value.variant.id }}"
+                            {% endif %}
+                            {% if product_option_value.selected %}
+                              data-current-checked="true"
+                              checked
+                            {% else %}
+                              data-current-checked="false"
+                            {% endif %}
+                          >
+                          <span class="cuh-product__pill-text">{{ product_option_value | escape }}</span>
+                        </label>
+                      {%- endfor -%}
+                    </div>
+                  </fieldset>
+                {%- endfor -%}
+                <script type="application/json">
+                  {{ p.selected_or_first_available_variant | json }}
+                </script>
+              </form>
+            </variant-picker>
+          {%- endunless -%}
+
+          {%- comment -%}
+            Horizon's <product-form-component> handles the add (cart drawer, CartLinesUpdateEvent for the
+            bag count, error messages, quantity rules) and swaps the button state on variant change.
+          {%- endcomment -%}
+          <product-form-component
+            class="cuh-product__form"
+            data-section-id="{{ section.id }}"
+            data-product-id="{{ p.id }}"
+            data-product-url="{{ p.url }}"
+            on:submit="/handleSubmit"
+            data-quantity-default="{{ variant.quantity_rule.min | default: 1 }}"
+            data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}"
+          >
+            <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+            {%- form 'product', p, id: form_id, class: 'cuh-product__buy', data-type: 'add-to-cart-form' -%}
+              <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
+
+              <span class="cuh-product__error hidden" ref="addToCartTextError">
+                <span class="svg-wrapper">
+                  {{- 'icon-error.svg' | inline_asset_content -}}
+                </span>
+              </span>
+
+              <div class="cuh-product__buy-row" ref="productFormButtons">
+                {%- if s.show_quantity -%}
+                  <div class="cuh-product__quantity">
+                    <span class="visually-hidden">{{ 'products.product.quantity' | t }}</span>
+                    {%- render 'quantity-selector', product: p -%}
+                  </div>
+                {%- endif -%}
+
+                <div class="cuh-product__add" data-cuh-atc-anchor>
+                  <add-to-cart-component
+                    ref="addToCartButtonContainer"
+                    data-add-to-cart-animation="false"
+                  >
+                    <button
+                      id="CuhAddToBag-{{ section.id }}"
+                      type="submit"
+                      name="add"
+                      class="cuh-button cuh-button--primary cuh-button--block cuh-product__add-button"
+                      ref="addToCartButton"
+                      on:click="/handleClick"
+                      {% unless can_add %}
+                        disabled
+                      {% endunless %}
+                    >
+                      <span class="cuh-product__add-label">{{ add_text }}</span>
+                      <span class="cuh-product__add-done" aria-hidden="true">{{ s.added_label }}</span>
+                    </button>
+                  </add-to-cart-component>
+                </div>
+              </div>
+
+              {%- if s.show_dynamic_checkout -%}
+                <div
+                  class="cuh-product__checkout"
+                  ref="acceleratedCheckoutButtonContainer"
+                  {% unless can_add %}
+                    hidden
+                  {% endunless %}
+                >
+                  {{ form | payment_button }}
+                </div>
+              {%- endif -%}
+            {%- endform -%}
+          </product-form-component>
+        {%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <div class="cuh-product__blocks">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign prev_index = forloop.index0 | minus: 1
+                assign next_index = forloop.index0 | plus: 1
+                assign prev_type = ''
+                assign next_type = ''
+                if forloop.first == false
+                  assign prev_type = section.blocks[prev_index].type
+                endif
+                if forloop.last == false
+                  assign next_type = section.blocks[next_index].type
+                endif
+              -%}
+              {%- case block.type -%}
+                {%- when 'trust_badge' -%}
+                  {%- if prev_type != 'trust_badge' -%}
+                    <ul class="cuh-product__badges" role="list">
+                  {%- endif -%}
+                  <li class="cuh-product__trust" {{ block.shopify_attributes }}>
+                    <span class="cuh-product__trust-icon">
+                      {%- render 'cuh-icon', icon: block.settings.icon, size: 22 -%}
+                    </span>
+                    <span class="cuh-product__trust-text">{{ block.settings.text }}</span>
+                  </li>
+                  {%- if next_type != 'trust_badge' -%}
+                    </ul>
+                  {%- endif -%}
+
+                {%- when 'accordion' -%}
+                  {%- if prev_type != 'accordion' -%}
+                    <div class="cuh-product__accordion">
+                  {%- endif -%}
+                  <details class="cuh-accordion" {% if block.settings.open %}open{% endif %} {{ block.shopify_attributes }}>
+                    <summary class="cuh-accordion__summary">
+                      {%- render 'cuh-icon', icon: block.settings.icon, size: 20, class: 'cuh-accordion__icon' -%}
+                      <span class="cuh-accordion__heading">{{ block.settings.heading }}</span>
+                      <span class="cuh-accordion__marker" aria-hidden="true"></span>
+                    </summary>
+                    <div class="cuh-accordion__content cuh-rte">{{ block.settings.content }}</div>
+                  </details>
+                  {%- if next_type != 'accordion' -%}
+                    </div>
+                  {%- endif -%}
+
+                {%- when 'delivery' -%}
+                  {%- liquid
+                    assign delivery_text = block.settings.text
+                    if delivery_text contains '[start]' or delivery_text contains '[end]'
+                      assign day_seconds = 86400
+                      assign cursor = 'now' | date: '%s' | plus: 0
+                      assign counted = 0
+                      assign start_seconds = cursor
+                      assign end_seconds = cursor
+                      assign min_days = block.settings.min_days
+                      assign max_days = block.settings.max_days
+                      if max_days < min_days
+                        assign max_days = min_days
+                      endif
+                      for i in (1..40)
+                        assign cursor = cursor | plus: day_seconds
+                        assign weekday = cursor | date: '%u' | plus: 0
+                        if block.settings.skip_weekends and weekday > 5
+                          continue
+                        endif
+                        assign counted = counted | plus: 1
+                        if counted == min_days
+                          assign start_seconds = cursor
+                        endif
+                        if counted == max_days
+                          assign end_seconds = cursor
+                          break
+                        endif
+                      endfor
+                      assign start_label = start_seconds | date: '%a %-d %b'
+                      assign end_label = end_seconds | date: '%a %-d %b'
+                      assign delivery_text = delivery_text | replace: '[start]', start_label | replace: '[end]', end_label
+                    endif
+                  -%}
+                  {%- if delivery_text != blank -%}
+                    <p class="cuh-product__delivery" {{ block.shopify_attributes }}>
+                      {%- render 'cuh-icon', icon: block.settings.icon, size: 22 -%}
+                      <span>{{ delivery_text }}</span>
+                    </p>
+                  {%- endif -%}
+
+                {%- when 'low_stock' -%}
+                  {%- comment -%}
+                    Real inventory only: tracked by Shopify, no overselling, in stock, and at or under the threshold.
+                    The wrapper always renders so it can update when the variant changes.
+                  {%- endcomment -%}
+                  <div class="cuh-product__stock-wrap" data-cuh-sync="stock-{{ block.id }}" {{ block.shopify_attributes }}>
+                    {%- if variant.inventory_management == 'shopify'
+                      and variant.inventory_policy == 'deny'
+                      and variant.available
+                      and variant.inventory_quantity > 0
+                      and variant.inventory_quantity <= block.settings.threshold
+                      and block.settings.text != blank
+                    -%}
+                      <p class="cuh-product__stock">
+                        <span class="cuh-product__stock-dot" aria-hidden="true"></span>
+                        {{- block.settings.text | replace: '[count]', variant.inventory_quantity -}}
+                      </p>
+                    {%- endif -%}
+                  </div>
+
+                {%- when 'payment_icons' -%}
+                  {%- if shop.enabled_payment_types.size > 0 -%}
+                    <div class="cuh-product__payments" {{ block.shopify_attributes }}>
+                      {%- if block.settings.label != blank -%}
+                        <p class="cuh-product__payments-label">{{ block.settings.label }}</p>
+                      {%- endif -%}
+                      <ul class="cuh-product__payment-list" role="list">
+                        {%- for type in shop.enabled_payment_types -%}
+                          <li>{{ type | payment_type_svg_tag: class: 'cuh-product__payment-icon' }}</li>
+                        {%- endfor -%}
+                      </ul>
+                    </div>
+                  {%- endif -%}
+
+                {%- when 'text' -%}
+                  {%- if block.settings.text != blank -%}
+                    <div class="cuh-product__text cuh-rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+                  {%- endif -%}
+              {%- endcase -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {%- if s.sticky_enabled and p != blank -%}
+    <cuh-sticky-atc class="cuh-sticky-atc" data-visible="false">
+      <div class="cuh-sticky-atc__bar" role="region" aria-label="{{ 'products.product.sticky_add_to_cart' | t }}">
+        <div class="cuh-sticky-atc__media" data-cuh-sync="sticky-media">
+          {%- if sticky_image -%}
+            {{
+              sticky_image
+              | image_url: width: 120
+              | image_tag: class: 'cuh-sticky-atc__image', loading: 'lazy', widths: '60, 120', sizes: '48px', alt: ''
+            }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'cuh-product__placeholder' }}
+          {%- endif -%}
+        </div>
+        <div class="cuh-sticky-atc__info">
+          <p class="cuh-sticky-atc__title">{{ p.title }}</p>
+          <p class="cuh-sticky-atc__meta" data-cuh-sync="sticky-meta">
+            {%- unless p.has_only_default_variant -%}
+              <span class="cuh-sticky-atc__variant">{{ variant.title | default: s.unavailable_label }}</span>
+            {%- endunless -%}
+            <span class="cuh-sticky-atc__price">
+              {%- if on_sale -%}<span class="visually-hidden">{{ 'content.price_sale' | t }}</span>{%- endif -%}
+              {{- variant.price | money -}}
+            </span>
+            {%- if on_sale -%}
+              <s class="cuh-sticky-atc__compare">
+                <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
+                {{- variant.compare_at_price | money -}}
+              </s>
+            {%- endif -%}
+          </p>
+        </div>
+        <button
+          type="button"
+          class="cuh-button cuh-button--primary cuh-sticky-atc__button"
+          data-cuh-sticky-button
+          data-cuh-sync="sticky-button"
+          data-mode="{{ sticky_mode }}"
+          aria-controls="{% if sticky_mode == 'choose' %}{{ section.id }}-picker{% else %}{{ form_id }}{% endif %}"
+          {% if sticky_mode == 'disabled' %}
+            disabled
+          {% endif %}
+        >
+          <span class="cuh-sticky-atc__label">{{ sticky_text }}</span>
+          <span class="cuh-sticky-atc__done" aria-hidden="true">{{ s.added_label }}</span>
+        </button>
+      </div>
+    </cuh-sticky-atc>
+  {%- endif -%}
+</cuh-product>
+
+{% stylesheet %}
+  /* Mobile first: base styles are the smallest phone; 750px and 990px add larger layouts. */
+  .cuh-product {
+    display: block;
+    padding: var(--cuh-pad-top) var(--cuh-gutter) clamp(48px, 6vw, 72px);
+    background: var(--cuh-bg);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+  }
+
+  .cuh-product__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    max-width: var(--cuh-page-content-width, 1440px);
+    margin: 0 auto;
+  }
+
+  .cuh-product__col {
+    min-width: 0;
+  }
+
+  /* Gallery
+     The main image is capped at ~70% of the viewport height, and lower when needed so the image
+     and the thumbnail strip both fit below the header on load. The gallery's width comes from that
+     cap (cap x ratio), never more than its column, so the image keeps the merchant's ratio and the
+     strip below it is exactly as wide. svh doesn't change when mobile toolbars show or hide;
+     --cuh-svh falls back to vh in browsers without it.
+     --cuh-header-h: header group height, measured in cuh-product.js (fallback: a two-line
+     announcement bar plus the header). */
+  .cuh-product {
+    --cuh-svh: 1vh;
+    --cuh-pad-top: 16px;
+    --cuh-thumb-size: clamp(44px, min(16cqi, calc(11 * var(--cuh-svh))), 72px);
+    --cuh-thumb-gap: 8px;
+    --cuh-gallery-gap: 12px;
+    --cuh-gallery-end: 8px;
+    --cuh-gallery-chrome: calc(var(--cuh-gallery-gap) + var(--cuh-thumb-size) + 8px + var(--cuh-gallery-end));
+    --cuh-gallery-max-h: max(
+      160px,
+      min(
+        calc(70 * var(--cuh-svh)),
+        860px,
+        calc(100 * var(--cuh-svh) - var(--cuh-header-h, 112px) - var(--cuh-pad-top) - var(--cuh-gallery-chrome))
+      )
+    );
+  }
+
+  @supports (height: 1svh) {
+    .cuh-product {
+      --cuh-svh: 1svh;
+    }
+  }
+
+  .cuh-product__gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cuh-gallery-gap);
+    width: min(100%, calc(var(--cuh-gallery-max-h) * var(--cuh-media-ratio-num, 0.8)));
+    margin-inline: auto;
+  }
+
+  .cuh-product__track {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: var(--cuh-radius-media);
+    background: var(--cuh-placeholder-bg);
+  }
+
+  .cuh-product__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cuh-product__track:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  .cuh-product__slide {
+    position: relative;
+    flex: 0 0 100%;
+    aspect-ratio: var(--cuh-media-ratio, 4 / 5);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overflow: hidden;
+  }
+
+  .cuh-product__image,
+  .cuh-product__slide > video,
+  .cuh-product__slide > iframe,
+  .cuh-product__slide > model-viewer,
+  .cuh-product__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .cuh-product__image {
+    object-fit: var(--cuh-media-fit, cover);
+  }
+
+  .cuh-product__placeholder {
+    fill: rgb(42 29 22 / 0.16);
+  }
+
+  /* Thumbnail strip: as wide as the image, scrolls and snaps when the thumbs overflow. The 4px
+     padding keeps the focus ring inside the scroll box; the negative margin keeps the thumbs
+     themselves flush with the image edges. */
+  .cuh-product__thumbs {
+    display: flex;
+    gap: var(--cuh-thumb-gap);
+    margin: 0 -4px;
+    padding: 4px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+    scrollbar-width: none;
+  }
+
+  .cuh-product__thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cuh-product__thumbs > li {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  .cuh-product__thumb {
+    display: block;
+    width: var(--cuh-thumb-size);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1.5px solid var(--cuh-border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--cuh-placeholder-bg);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+
+  .cuh-product__thumb:hover,
+  .cuh-product__thumb[aria-current='true'] {
+    border-color: var(--cuh-copper);
+  }
+
+  .cuh-product__thumb[aria-current='true'] {
+    box-shadow: inset 0 0 0 1px var(--cuh-copper);
+  }
+
+  .cuh-product__thumb:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  .cuh-product__thumb-image,
+  .cuh-product__thumb .cuh-product__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Details */
+  .cuh-product__info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cuh-product__info > * {
+    margin: 0;
+  }
+
+  .cuh-product__eyebrow {
+    color: var(--cuh-copper);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .cuh-product__title {
+    margin: 0;
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-heading);
+    font-weight: 400;
+    font-size: clamp(32px, 2.6vw + 18px, 52px);
+    line-height: 1.04;
+    letter-spacing: normal;
+    text-transform: none;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-product__rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--cuh-muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .cuh-product__rating--preview {
+    opacity: 0.6;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .cuh-product__stars {
+    --cuh-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'/%3E%3C/svg%3E");
+
+    position: relative;
+    display: inline-block;
+    width: 90px;
+    height: 18px;
+    background: var(--cuh-border);
+    mask: var(--cuh-star) left center / 18px 18px repeat-x;
+  }
+
+  .cuh-product__stars::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--cuh-rating, 0%);
+    background: var(--cuh-copper);
+  }
+
+  .cuh-product__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+
+  .cuh-product__price-current {
+    color: var(--cuh-text);
+    font-size: clamp(22px, 0.5vw + 20px, 24px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .cuh-product__price-compare {
+    color: var(--cuh-muted);
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .cuh-product__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: var(--cuh-radius-pill);
+    background: var(--cuh-copper);
+    color: #FFF6EC;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .cuh-product__unit-price {
+    flex-basis: 100%;
+    color: var(--cuh-muted);
+    font-size: 13px;
+  }
+
+  .cuh-product__description {
+    color: var(--cuh-muted);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  /* Variant picker */
+  .cuh-product__picker-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .cuh-product__option {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .cuh-product__option-name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    margin-bottom: 10px;
+    padding: 0;
+    color: var(--cuh-text);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .cuh-product__option-value {
+    color: var(--cuh-muted);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  .cuh-product__option-value::before {
+    content: '·';
+    margin-right: 8px;
+  }
+
+  .cuh-product__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cuh-product__pill {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+  }
+
+  .cuh-product__pill-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .cuh-product__pill-text {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding: 10px 18px;
+    border: 1.5px solid var(--cuh-border);
+    border-radius: var(--cuh-radius-pill);
+    background: var(--cuh-panel);
+    color: var(--cuh-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .cuh-product__pill:hover .cuh-product__pill-text {
+    border-color: var(--cuh-copper);
+    color: var(--cuh-copper);
+  }
+
+  .cuh-product__pill-input:checked + .cuh-product__pill-text {
+    border-color: var(--cuh-copper);
+    background: var(--cuh-copper);
+    color: #FFF6EC;
+  }
+
+  .cuh-product__pill-input[aria-disabled='true'] + .cuh-product__pill-text {
+    border-style: dashed;
+    color: var(--cuh-muted);
+    text-decoration: line-through;
+  }
+
+  .cuh-product__pill-input[aria-disabled='true']:checked + .cuh-product__pill-text {
+    background: var(--cuh-muted);
+    border-color: var(--cuh-muted);
+    color: #FFF6EC;
+  }
+
+  .cuh-product__pill-input:focus-visible + .cuh-product__pill-text {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  /* Buy area */
+  .cuh-product__buy {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cuh-product__buy-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .cuh-product__quantity {
+    flex: 0 0 auto;
+  }
+
+  .cuh-product__add {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .cuh-product__add add-to-cart-component {
+    display: block;
+    height: 100%;
+  }
+
+  .cuh-product__add-button {
+    position: relative;
+    height: 100%;
+    min-height: 54px;
+    padding-inline: 16px;
+    font-size: 16px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Outranks .cuh-button's 30px side padding so "Add to bag" stays on one line beside the 135px
+     quantity pill on a 320px phone. */
+  .cuh-product__add .cuh-product__add-button {
+    padding-inline: 16px;
+  }
+
+  .cuh-product__add-done,
+  .cuh-sticky-atc__done {
+    display: none;
+  }
+
+  .cuh-product__add-button[data-cuh-added='true'] .cuh-product__add-label,
+  .cuh-sticky-atc__button[data-cuh-added='true'] .cuh-sticky-atc__label {
+    display: none;
+  }
+
+  .cuh-product__add-button[data-cuh-added='true'] .cuh-product__add-done,
+  .cuh-sticky-atc__button[data-cuh-added='true'] .cuh-sticky-atc__done {
+    display: inline;
+  }
+
+  /* Horizon's quantity selector, reshaped as a CuH pill. */
+  .cuh-product__quantity .quantity-selector-wrapper {
+    height: 100%;
+  }
+
+  /* The pill always holds both 44px buttons plus a 44px input (and the 1.5px borders), so the
+     buttons never spill over Add to bag and every part is a 44px tap target. */
+  .cuh-product__quantity .quantity-selector {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: calc(3 * 44px + 3px);
+    height: 100%;
+    min-height: 54px;
+    border: 1.5px solid var(--cuh-border);
+    border-radius: var(--cuh-radius-pill);
+    background: var(--cuh-panel);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+  }
+
+  .cuh-product__quantity .quantity-selector .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 100%;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--cuh-radius-pill);
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .cuh-product__quantity .quantity-selector .button:hover {
+    color: var(--cuh-copper);
+  }
+
+  .cuh-product__quantity .quantity-selector .button:focus-visible,
+  .cuh-product__quantity .quantity-selector input:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+    border-radius: var(--cuh-radius-pill);
+  }
+
+  .cuh-product__quantity .quantity-selector input {
+    flex: 1 1 0;
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 600 16px/1 var(--cuh-font-body);
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  .cuh-product__quantity .quantity-selector input::-webkit-inner-spin-button,
+  .cuh-product__quantity .quantity-selector input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  .cuh-product__quantity .svg-wrapper {
+    display: inline-flex;
+    width: 12px;
+    height: 12px;
+  }
+
+  .cuh-product__error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cuh-copper);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .cuh-product__error.hidden {
+    display: none;
+  }
+
+  .cuh-product__error .svg-wrapper {
+    display: inline-flex;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .cuh-product__checkout {
+    --shopify-accelerated-checkout-button-border-radius: var(--cuh-radius-pill);
+    --shopify-accelerated-checkout-button-block-size: 54px;
+  }
+
+  .cuh-product__checkout[hidden] {
+    display: none;
+  }
+
+  .cuh-product__checkout .shopify-payment-button__button {
+    border-radius: var(--cuh-radius-pill);
+    overflow: hidden;
+  }
+
+  /* Shopify's "More payment options" link (light DOM, Horizon sets it to `smaller`, ~11.7px):
+     14px text in a 44px-tall tap area, 8px clear of the wallet button above. */
+  .cuh-product__checkout more-payment-options-link {
+    font-size: 14px;
+  }
+
+  .cuh-product__checkout .shopify-payment-button__more-options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 8px;
+  }
+
+  /* Blocks */
+  .cuh-product__blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 8px;
+  }
+
+  .cuh-product__badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 84px), 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cuh-product__trust {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px 8px;
+    border: 1px solid var(--cuh-border);
+    border-radius: 20px;
+    background: var(--cuh-panel);
+    text-align: center;
+  }
+
+  .cuh-product__trust-icon {
+    display: inline-flex;
+    color: var(--cuh-copper);
+  }
+
+  .cuh-product__trust-text {
+    color: var(--cuh-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-product__delivery {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: var(--cuh-text);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .cuh-product__delivery .cuh-icon {
+    flex: 0 0 auto;
+    color: var(--cuh-copper);
+  }
+
+  .cuh-product__stock-wrap:empty {
+    display: none;
+  }
+
+  .cuh-product__stock {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--cuh-copper);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .cuh-product__stock-dot {
+    flex: 0 0 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .cuh-product__accordion {
+    border-top: 1px solid var(--cuh-border);
+  }
+
+  .cuh-product__payments {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cuh-product__payments-label {
+    margin: 0;
+    color: var(--cuh-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .cuh-product__payment-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cuh-product__payment-icon {
+    display: block;
+    width: 38px;
+    height: 24px;
+  }
+
+  /* Phones: 16px body copy; 15px from 750px (below). */
+  .cuh-product__text {
+    color: var(--cuh-muted);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  /* Sticky add-to-bag bar.
+     Phones (page below 750px): always shown, from first paint, full width and docked to the bottom
+     edge above the home indicator. It ignores data-visible (the scroll state) and only hides while
+     the cart drawer or the menu is open (data-suppressed, set in cuh-product.js). The page gets
+     bottom padding of the bar's measured height (--cuh-sticky-atc-h, which already includes the
+     safe-area inset) so the footer can scroll fully clear of it.
+     750px and up: a floating pill shown only after scrolling past the main Add to bag (below). */
+  .cuh-sticky-atc {
+    --cuh-sticky-atc-always: 1;
+
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    transform: translateY(0);
+    transition: transform 0.25s ease-out, opacity 0.25s ease-out, visibility 0s linear 0s;
+  }
+
+  .cuh-sticky-atc[data-suppressed='true'] {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: transform 0.25s ease-in, opacity 0.25s ease-in, visibility 0s linear 0.25s;
+  }
+
+  .page-wrapper:has(.cuh-sticky-atc) {
+    padding-bottom: var(--cuh-sticky-atc-h, 70px);
+  }
+
+  .cuh-sticky-atc__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px var(--cuh-gutter) calc(10px + var(--cuh-safe-bottom));
+    border-top: 1px solid var(--cuh-border);
+    border-radius: 20px 20px 0 0;
+    background: var(--cuh-panel);
+    box-shadow: 0 -10px 30px -12px rgb(42 29 22 / 0.25);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+  }
+
+  /* Phones: no thumbnail or compare-at price in the bar, so title, variant and price fit untruncated.
+     Both are still on the page above; the thumbnail returns from 750px. */
+  .cuh-sticky-atc__media,
+  .cuh-sticky-atc__compare {
+    display: none;
+  }
+
+  .cuh-sticky-atc__media {
+    flex: 0 0 auto;
+    width: 48px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--cuh-placeholder-bg);
+  }
+
+  .cuh-sticky-atc__image,
+  .cuh-sticky-atc__media .cuh-product__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cuh-sticky-atc__info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Title and meta wrap rather than truncate on narrow phones; the button never shrinks. */
+  .cuh-sticky-atc__title,
+  .cuh-sticky-atc__meta {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-sticky-atc__title {
+    font-family: var(--cuh-font-heading);
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  .cuh-sticky-atc__meta {
+    color: var(--cuh-muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .cuh-sticky-atc__variant::after {
+    content: '·';
+    margin: 0 6px;
+  }
+
+  .cuh-sticky-atc__price,
+  .cuh-sticky-atc__compare,
+  .cuh-sticky-atc__variant {
+    white-space: nowrap;
+  }
+
+  .cuh-sticky-atc__price {
+    color: var(--cuh-text);
+    font-weight: 700;
+  }
+
+  .cuh-sticky-atc__compare {
+    margin-left: 6px;
+  }
+
+  /* Primary action: 48px tall. */
+  .cuh-sticky-atc__button {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 10px clamp(14px, 4vw, 26px);
+    font-size: 14px;
+  }
+
+  .cuh-sticky-atc__button {
+    white-space: nowrap;
+  }
+
+
+  @media (prefers-reduced-motion: reduce) {
+    .cuh-sticky-atc,
+    .cuh-sticky-atc[data-suppressed='true'],
+    .cuh-sticky-atc[data-visible='false'] {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* The page is only narrower than its viewport from 990px with a drawer open, and the bar is hidden
+     then, so the padding can follow the viewport (a container can't query itself). */
+  @media screen and (min-width: 750px) {
+    .page-wrapper:has(.cuh-sticky-atc) {
+      padding-bottom: 0;
+    }
+  }
+
+  /* Tablet */
+  @container cuh-page (min-width: 750px) {
+    .cuh-product {
+      --cuh-pad-top: clamp(16px, calc(4 * var(--cuh-svh)), 32px);
+      --cuh-thumb-gap: 10px;
+      --cuh-gallery-end: 16px;
+      padding: var(--cuh-pad-top) var(--cuh-gutter-tablet) 64px;
+    }
+
+    .cuh-product__grid {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      gap: clamp(32px, 4vw, 64px);
+    }
+
+    /* Both columns stick; whichever is shorter stays put while the taller one scrolls.
+       --cuh-sticky-top is set in JS so a column taller than the viewport sticks by its bottom edge. */
+    .cuh-product__col {
+      position: sticky;
+      top: var(--cuh-sticky-top, 24px);
+      align-self: start;
+    }
+
+    .cuh-product__thumb {
+      border-radius: 16px;
+    }
+
+    .cuh-product__info {
+      gap: 18px;
+    }
+
+    .cuh-product__text {
+      font-size: 15px;
+    }
+
+    /* Floating pill bar, centred above the bottom edge, shown after scrolling past Add to bag. */
+    .cuh-sticky-atc {
+      --cuh-sticky-atc-always: 0;
+
+      left: 50%;
+      right: auto;
+      bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      width: min(760px, calc(100% - 48px));
+      transform: translateX(-50%);
+    }
+
+    .cuh-sticky-atc[data-visible='false'],
+    .cuh-sticky-atc[data-suppressed='true'] {
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, calc(100% + 40px));
+      transition: transform 0.25s ease-in, opacity 0.25s ease-in, visibility 0s linear 0.25s;
+    }
+
+    .cuh-sticky-atc__bar {
+      gap: 14px;
+      padding: 10px 10px 10px 12px;
+      border: 1px solid var(--cuh-border);
+      border-radius: var(--cuh-radius-pill);
+      box-shadow: 0 18px 40px -12px rgb(42 29 22 / 0.28);
+    }
+
+    .cuh-sticky-atc__button {
+      padding-block: 13px;
+      font-size: 15px;
+    }
+
+    .cuh-sticky-atc__title {
+      font-size: 18px;
+    }
+
+    .cuh-sticky-atc__media {
+      display: block;
+    }
+
+    .cuh-sticky-atc__compare {
+      display: inline;
+    }
+  }
+
+  @container cuh-page (min-width: 750px) {
+    @media (prefers-reduced-motion: reduce) {
+      .cuh-sticky-atc,
+      .cuh-sticky-atc[data-visible='false'],
+      .cuh-sticky-atc[data-suppressed='true'] {
+        transform: translateX(-50%);
+        transition: none;
+      }
+    }
+  }
+
+  /* Desktop */
+  @container cuh-page (min-width: 990px) {
+    .cuh-product {
+      --cuh-pad-top: clamp(16px, calc(6 * var(--cuh-svh)), 48px);
+      padding: var(--cuh-pad-top) var(--cuh-gutter-desktop) 72px;
+    }
+
+    .cuh-product__buy-row {
+      gap: 12px;
+    }
+  }
+
+  /* Landscape phones (short and wide): gallery beside the buy box, as on tablets, so the image can
+     use the screen height instead of a ~190px strip in a single column. The gallery is capped to the
+     viewport height (it sticks near the top while the buy box scrolls), less the thumbnail strip
+     when there is one. Portrait phones are unaffected. */
+  @media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+    /* Declared on the gallery itself so a gallery without thumbs can drop the strip's room. */
+    .cuh-product__gallery {
+      --cuh-gallery-max-h: max(
+        160px,
+        calc(100 * var(--cuh-svh) - 2 * var(--cuh-pad-top) - var(--cuh-gallery-chrome))
+      );
+    }
+
+    .cuh-product__gallery:not(:has(.cuh-product__thumbs)) {
+      --cuh-gallery-chrome: 0px;
+    }
+
+    /* Leave room for the sticky add-to-bag bar (measured in cuh-product.js; 70px until then). */
+    .cuh-product:has(.cuh-sticky-atc) .cuh-product__gallery {
+      --cuh-gallery-max-h: max(
+        160px,
+        calc(
+          100 * var(--cuh-svh) - 2 * var(--cuh-pad-top) - var(--cuh-gallery-chrome) -
+            var(--cuh-sticky-atc-h, 70px)
+        )
+      );
+    }
+
+    .cuh-product__grid {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      gap: clamp(24px, 4vw, 48px);
+    }
+
+    .cuh-product__col {
+      position: sticky;
+      top: var(--cuh-sticky-top, 16px);
+      align-self: start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CuH product",
+  "tag": "section",
+  "class": "cuh-product-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "Image shape",
+      "options": [
+        { "value": "portrait", "label": "Portrait (4:5)" },
+        { "value": "tall", "label": "Tall (3:4)" },
+        { "value": "square", "label": "Square" },
+        { "value": "adapt", "label": "Match first image" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "select",
+      "id": "media_fit",
+      "label": "Image fit",
+      "options": [
+        { "value": "cover", "label": "Fill (crop)" },
+        { "value": "contain", "label": "Fit (no crop)" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "header",
+      "content": "Product details"
+    },
+    {
+      "type": "select",
+      "id": "eyebrow_source",
+      "label": "Eyebrow",
+      "options": [
+        { "value": "custom", "label": "Custom text" },
+        { "value": "vendor", "label": "Product vendor" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "custom"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "Handcrafted · 99.9% copper",
+      "visible_if": "{{ section.settings.eyebrow_source == 'custom' }}"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_title",
+      "label": "Title shown when no product is available",
+      "info": "Only used in the theme editor before the store has products.",
+      "default": "Your copper bottle"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star rating",
+      "info": "Shown above the eyebrow. Only appears to customers when the product has real review data (the reviews.rating and reviews.rating_count metafields, written by a reviews app or set by hand).",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "rating_count_label",
+      "label": "Review count label",
+      "default": "reviews",
+      "visible_if": "{{ section.settings.show_rating }}"
+    },
+    {
+      "type": "text",
+      "id": "rating_preview_note",
+      "label": "Editor-only example text",
+      "info": "Shown only in the theme editor while the product has no reviews, so you can see where the rating sits. Customers never see it.",
+      "default": "Example rating: appears once the product has reviews",
+      "visible_if": "{{ section.settings.show_rating }}"
+    },
+    {
+      "type": "text",
+      "id": "sale_badge",
+      "label": "Sale badge",
+      "info": "Shown when the variant has a compare-at price. [percent] is replaced with the saving.",
+      "default": "Save [percent]%"
+    },
+    {
+      "type": "select",
+      "id": "description_mode",
+      "label": "Description",
+      "options": [
+        { "value": "excerpt", "label": "Short excerpt" },
+        { "value": "full", "label": "Full description" },
+        { "value": "none", "label": "Hidden" }
+      ],
+      "default": "excerpt"
+    },
+    {
+      "type": "range",
+      "id": "excerpt_words",
+      "label": "Excerpt length",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "unit": "wds",
+      "default": 40,
+      "visible_if": "{{ section.settings.description_mode == 'excerpt' }}"
+    },
+    {
+      "type": "header",
+      "content": "Buying"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Add button label",
+      "default": "Add to bag"
+    },
+    {
+      "type": "text",
+      "id": "added_label",
+      "label": "Added confirmation",
+      "default": "Added to bag"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_label",
+      "label": "Sold out label",
+      "default": "Sold out"
+    },
+    {
+      "type": "text",
+      "id": "unavailable_label",
+      "label": "Unavailable label",
+      "default": "Unavailable"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "Show dynamic checkout buttons",
+      "info": "Shop Pay, Apple Pay and similar, depending on your payment settings.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Sticky add-to-bag bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_enabled",
+      "label": "Show sticky Add to bag bar",
+      "info": "Always shown on phones. On larger screens it appears after scrolling past Add to bag.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "choose_label",
+      "label": "Label when an option needs choosing",
+      "default": "Choose options",
+      "visible_if": "{{ section.settings.sticky_enabled }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trust_badge",
+      "name": "Trust badge",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Delivery" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "shield", "label": "Guarantee" },
+            { "value": "leaf", "label": "Plastic-free" },
+            { "value": "droplet", "label": "Water" },
+            { "value": "hand", "label": "Handcrafted" },
+            { "value": "lock", "label": "Secure" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "check", "label": "Check" },
+            { "value": "none", "label": "None" }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Free UK delivery over £80"
+        }
+      ]
+    },
+    {
+      "type": "delivery",
+      "name": "Delivery estimate",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Delivery" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "none", "label": "None" }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "[start] and [end] become dates counted from today. Leave them out for plain text.",
+          "default": "Estimated UK delivery [start] – [end]"
+        },
+        {
+          "type": "range",
+          "id": "min_days",
+          "label": "Earliest delivery (days)",
+          "min": 1,
+          "max": 15,
+          "step": 1,
+          "default": 2
+        },
+        {
+          "type": "range",
+          "id": "max_days",
+          "label": "Latest delivery (days)",
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "type": "checkbox",
+          "id": "skip_weekends",
+          "label": "Count working days only",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "low_stock",
+      "name": "Low stock notice",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Uses the selected variant's real inventory. Shows only when Shopify tracks inventory, overselling is off, and the count is at or below the threshold."
+        },
+        {
+          "type": "range",
+          "id": "threshold",
+          "label": "Show at or below",
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "[count] is replaced with the number in stock.",
+          "default": "Only [count] left in stock"
+        }
+      ]
+    },
+    {
+      "type": "accordion",
+      "name": "Collapsible row",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "truck", "label": "Delivery" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "shield", "label": "Guarantee" },
+            { "value": "droplet", "label": "Water" },
+            { "value": "sparkle", "label": "Care" },
+            { "value": "leaf", "label": "Plastic-free" },
+            { "value": "hand", "label": "Handcrafted" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Shipping & returns"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Free UK delivery on orders over £80. Changed your mind? You have 30 days to return your bottle.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "payment_icons",
+      "name": "Payment icons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Secure checkout"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Every bottle is shaped and finished by hand, so small marks and variations in colour are part of its character.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "CuH product",
+      "blocks": [
+        { "type": "low_stock" },
+        { "type": "trust_badge", "settings": { "icon": "truck", "text": "Free UK delivery over £80" } },
+        { "type": "trust_badge", "settings": { "icon": "returns", "text": "30-day returns" } },
+        { "type": "trust_badge", "settings": { "icon": "leaf", "text": "No plastic, no lining" } },
+        { "type": "delivery" },
+        { "type": "accordion", "settings": { "icon": "truck", "heading": "Shipping & returns" } },
+        { "type": "payment_icons" }
+      ]
+    }
+  ]
+}
+{% endschema %}

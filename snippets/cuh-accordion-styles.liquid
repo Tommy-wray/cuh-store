@@ -1,0 +1,130 @@
+{% doc %}
+  Shared CuH collapsible rows (`.cuh-accordion` on a native <details>) and rich-text
+  spacing (`.cuh-rte`). Used by cuh-product and cuh-faq. Outputs no markup; render it
+  from sections that use the classes so the dependency is explicit.
+
+  @example
+  {% render 'cuh-accordion-styles' %}
+  <details class="cuh-accordion">
+    <summary class="cuh-accordion__summary">
+      <span class="cuh-accordion__heading">Question</span>
+      <span class="cuh-accordion__marker" aria-hidden="true"></span>
+    </summary>
+    <div class="cuh-accordion__content cuh-rte">Answer</div>
+  </details>
+{% enddoc %}
+
+{% stylesheet %}
+  .cuh-rte > :first-child {
+    margin-top: 0;
+  }
+
+  .cuh-rte > :last-child {
+    margin-bottom: 0;
+  }
+
+  .cuh-rte a {
+    color: var(--cuh-copper);
+  }
+
+  .cuh-rte a:hover {
+    color: var(--cuh-text);
+  }
+
+  .cuh-accordion {
+    border-bottom: 1px solid var(--cuh-border);
+  }
+
+  .cuh-accordion__summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 16px 0;
+    color: var(--cuh-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    list-style: none;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  .cuh-accordion__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .cuh-accordion__summary:hover {
+    color: var(--cuh-copper);
+  }
+
+  .cuh-accordion__summary:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .cuh-accordion__icon {
+    flex: 0 0 auto;
+    color: var(--cuh-copper);
+  }
+
+  .cuh-accordion__heading {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-accordion__marker {
+    position: relative;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .cuh-accordion__marker::before,
+  .cuh-accordion__marker::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.2s ease;
+  }
+
+  .cuh-accordion__marker::after {
+    transform: rotate(90deg);
+  }
+
+  .cuh-accordion[open] .cuh-accordion__marker::after {
+    transform: rotate(0deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cuh-accordion__marker::before,
+    .cuh-accordion__marker::after {
+      transition: none;
+    }
+  }
+
+  /* Phones: 16px body copy; 15px from 750px. */
+  .cuh-accordion__content {
+    padding: 0 0 20px;
+    color: var(--cuh-muted);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  @container cuh-page (min-width: 750px) {
+    .cuh-accordion__content {
+      font-size: 15px;
+    }
+  }
+
+  .cuh-accordion__content ul {
+    padding-left: 1.2em;
+  }
+{% endstylesheet %}

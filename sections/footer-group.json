@@ -198,11 +198,14 @@
             "case": "none"
           }
         },
-        "policy_list": {
-          "type": "footer-policy-list",
+        "policy_links": {
+          "type": "cuh-policy-links",
           "settings": {
-            "font_size": "0.75rem",
-            "case": "none"
+            "show_privacy": true,
+            "show_terms": true,
+            "show_refund": true,
+            "show_shipping": true,
+            "show_contact": false
           }
         },
         "social_icons": {
@@ -218,7 +221,7 @@
       },
       "block_order": [
         "copyright",
-        "policy_list",
+        "policy_links",
         "social_icons"
       ],
       "settings": {

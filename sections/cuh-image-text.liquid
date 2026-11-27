@@ -1,0 +1,263 @@
+{%- liquid
+  assign s = section.settings
+-%}
+{%- render 'cuh-button-styles' -%}
+<div class="cuh-image-text cuh-image-text--{{ s.background }} cuh-image-text--image-{{ s.image_position }}">
+  <div class="cuh-image-text__inner">
+    <div class="cuh-image-text__media">
+      {%- if s.image != blank -%}
+        {{
+          s.image
+          | image_url: width: 1600
+          | image_tag:
+            class: 'cuh-image-text__image',
+            loading: 'lazy',
+            widths: '400, 600, 800, 1000, 1200, 1400, 1600',
+            sizes: '(min-width: 1440px) 680px, (min-width: 990px) 46vw, (min-width: 750px) calc(100vw - 48px), calc(100vw - 40px)'
+        }}
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'cuh-image-text__placeholder' }}
+      {%- endif -%}
+    </div>
+
+    <div class="cuh-image-text__content">
+      {%- if s.eyebrow != blank -%}
+        <p class="cuh-image-text__eyebrow">{{ s.eyebrow }}</p>
+      {%- endif -%}
+      {%- if s.heading != blank -%}
+        <h2 class="cuh-image-text__heading">{{ s.heading }}</h2>
+      {%- endif -%}
+      {%- if s.text != blank -%}
+        <div class="cuh-image-text__text">{{ s.text }}</div>
+      {%- endif -%}
+      {%- if s.button_label != blank -%}
+        <a class="cuh-button cuh-button--primary" href="{{ s.button_link | default: routes.all_products_collection_url }}">
+          {{- s.button_label -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .cuh-image-text {
+    padding: clamp(56px, 8vw, 96px) var(--cuh-gutter);
+    background: var(--cuh-bg);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+  }
+
+  .cuh-image-text--panel {
+    background: var(--cuh-panel);
+  }
+
+  .cuh-image-text--dark {
+    background: var(--cuh-text);
+    color: var(--cuh-bg);
+  }
+
+  .cuh-image-text__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+    max-width: var(--cuh-page-content-width, 1440px);
+    margin: 0 auto;
+  }
+
+  .cuh-image-text__media {
+    aspect-ratio: 4 / 5;
+    max-height: 80vh;
+    width: 100%;
+    border-radius: var(--cuh-radius-media);
+    overflow: hidden;
+    background: var(--cuh-placeholder-bg);
+  }
+
+  .cuh-image-text__image,
+  .cuh-image-text__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cuh-image-text__placeholder {
+    fill: rgb(42 29 22 / 0.16);
+  }
+
+  .cuh-image-text__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .cuh-image-text__content > * {
+    margin: 0;
+  }
+
+  .cuh-image-text__eyebrow {
+    color: var(--cuh-copper);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .cuh-image-text--dark .cuh-image-text__eyebrow {
+    color: var(--cuh-copper-light);
+  }
+
+  .cuh-image-text__heading {
+    font-family: var(--cuh-font-heading);
+    font-weight: 400;
+    font-size: clamp(32px, 4.5vw + 12px, 60px);
+    line-height: 1.02;
+    letter-spacing: normal;
+    text-transform: none;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-image-text__text {
+    max-width: 540px;
+    color: var(--cuh-muted);
+    font-size: clamp(16px, 0.4vw + 15px, 18px);
+    line-height: 1.65;
+  }
+
+  .cuh-image-text--dark .cuh-image-text__text {
+    color: rgb(246 239 227 / 0.78);
+  }
+
+  .cuh-image-text__text > :first-child {
+    margin-top: 0;
+  }
+
+  .cuh-image-text__text > :last-child {
+    margin-bottom: 0;
+  }
+
+  .cuh-image-text__text a {
+    color: var(--cuh-copper);
+  }
+
+  .cuh-image-text--dark .cuh-image-text__text a {
+    color: var(--cuh-copper-light);
+  }
+
+  .cuh-image-text--dark .cuh-button--primary:hover {
+    background: var(--cuh-bg);
+    border-color: var(--cuh-bg);
+    color: var(--cuh-text);
+  }
+
+  .cuh-image-text--dark .cuh-button:focus-visible {
+    outline-color: var(--cuh-copper-light);
+  }
+
+  @container cuh-page (min-width: 750px) {
+    .cuh-image-text {
+      padding-inline: var(--cuh-gutter-tablet);
+    }
+
+    .cuh-image-text__media {
+      aspect-ratio: 16 / 11;
+    }
+  }
+
+  @container cuh-page (min-width: 990px) {
+    .cuh-image-text {
+      padding-inline: var(--cuh-gutter-desktop);
+    }
+
+    .cuh-image-text__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .cuh-image-text__media {
+      aspect-ratio: 4 / 5;
+      max-height: 680px;
+    }
+
+    .cuh-image-text--image-right .cuh-image-text__media {
+      order: 2;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CuH image with text",
+  "tag": "section",
+  "class": "cuh-image-text-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Cropped to 4:5 on desktop and phones, wider on tablets."
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position on desktop",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "options": [
+        { "value": "cream", "label": "Cream" },
+        { "value": "panel", "label": "Light panel" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "dark"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Element 29"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why copper?"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>People have kept water in copper vessels for thousands of years. In Ayurvedic tradition, water left to rest overnight in copper is called tamra jal, and drinking it first thing is a daily ritual.</p><p>We make our bottles from 99.9% pure copper with nothing in between: no lining, no plastic, nothing else. Just copper and water.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop all bottles"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "default": "/collections/all"
+    }
+  ],
+  "presets": [
+    {
+      "name": "CuH image with text"
+    }
+  ]
+}
+{% endschema %}

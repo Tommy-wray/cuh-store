@@ -47,8 +47,9 @@
         "primary_link": "shopify://collections/all",
         "secondary_label": "Why copper",
         "secondary_link": "",
-        "card_title": "The Engraved",
-        "card_detail": "1000 ml · from £55",
+        "card_product": "the-cuh-classic",
+        "card_title": "The CuH Classic",
+        "card_detail": "1 litre",
         "card_price_prefix": "from"
       }
     }

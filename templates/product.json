@@ -10,266 +10,266 @@
 {
   "sections": {
     "main": {
-      "type": "product-information",
+      "type": "cuh-product",
       "blocks": {
-        "media-gallery": {
-          "type": "_product-media-gallery",
-          "static": true,
+        "low_stock": {
+          "type": "low_stock",
           "settings": {
-            "media_presentation": "grid",
-            "media_columns": "two",
-            "image_gap": 4,
-            "large_first_image": false,
-            "icons_style": "arrow",
-            "slideshow_controls_style": "counter",
-            "slideshow_mobile_controls_style": "dots",
-            "thumbnail_position": "right",
-            "thumbnail_width": 44,
-            "aspect_ratio": "adapt",
-            "constrain_to_viewport": true,
-            "media_fit": "contain",
-            "media_radius": 0,
-            "extend_media": false,
-            "zoom": true,
-            "video_loop": false,
-            "hide_variants": true,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "threshold": 5,
+            "text": "Only [count] left in stock"
+          }
         },
-        "product-details": {
-          "type": "_product-details",
-          "static": true,
+        "badge_delivery": {
+          "type": "trust_badge",
           "settings": {
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "details_position": "flex-start",
-            "gap": 28,
-            "sticky_details_desktop": true,
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 24,
-            "padding-block-end": 24,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "group_icgrde": {
-              "type": "group",
-              "name": "t:names.header",
-              "settings": {
-                "content_direction": "column",
-                "vertical_on_mobile": true,
-                "horizontal_alignment": "flex-start",
-                "vertical_alignment": "center",
-                "align_baseline": false,
-                "horizontal_alignment_flex_direction_column": "flex-start",
-                "vertical_alignment_flex_direction_column": "center",
-                "gap": 12,
-                "width": "fill",
-                "custom_width": 100,
-                "width_mobile": "fill",
-                "custom_width_mobile": 100,
-                "height": "fit",
-                "custom_height": 100,
-                "background_media": "none",
-                "video_position": "cover",
-                "background_image_position": "cover",
-                "toggle_overlay": false,
-                "overlay_color": "#00000026",
-                "overlay_style": "solid",
-                "gradient_direction": "to top",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "link": "",
-                "open_in_new_tab": false,
-                "placeholder": "",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {
-                "text_xpVMaM": {
-                  "type": "text",
-                  "name": "t:names.title",
-                  "settings": {
-                    "text": "<h1>{{ closest.product.title }}</h1>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "h3",
-                    "font": "var(--font-body--family)",
-                    "font_size": "1rem",
-                    "line_height": "normal",
-                    "letter_spacing": "normal",
-                    "case": "none",
-                    "wrap": "pretty",
-                    "background": false,
-                    "background_color": "#00000026",
-                    "corner_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
-                },
-                "price_tVjtKg": {
-                  "type": "price",
-                  "settings": {
-                    "show_sale_price_first": true,
-                    "show_installments": true,
-                    "show_tax_info": true,
-                    "type_preset": "paragraph",
-                    "width": "100%",
-                    "alignment": "left",
-                    "font": "var(--font-body--family)",
-                    "font_size": "1rem",
-                    "line_height": "normal",
-                    "letter_spacing": "normal",
-                    "case": "none",
-                    "padding-block-start": 4,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
-                }
-              },
-              "block_order": [
-                "text_xpVMaM",
-                "price_tVjtKg"
-              ]
-            },
-            "divider_VJhene": {
-              "type": "_divider",
-              "name": "t:names.divider",
-              "settings": {
-                "thickness": 1,
-                "corner_radius": "square",
-                "divider_color": "{{ settings.color_palette.color3 }}",
-                "width_percent": 100,
-                "padding-block-start": 0,
-                "padding-block-end": 0
-              },
-              "blocks": {}
-            },
-            "variant_picker_R3rGDr": {
-              "type": "variant-picker",
-              "settings": {
-                "variant_style": "buttons",
-                "show_swatches": false,
-                "alignment": "left",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "buy_buttons_eYQEYi": {
-              "type": "buy-buttons",
-              "settings": {
-                "stacking": true,
-                "show_pickup_availability": false,
-                "gift_card_form": true,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {
-                "quantity": {
-                  "type": "quantity",
-                  "static": true,
-                  "settings": {},
-                  "blocks": {}
-                },
-                "add-to-cart": {
-                  "type": "add-to-cart",
-                  "static": true,
-                  "settings": {
-                    "style_class": "button"
-                  },
-                  "blocks": {}
-                },
-                "accelerated-checkout": {
-                  "type": "accelerated-checkout",
-                  "static": true,
-                  "settings": {},
-                  "blocks": {}
-                }
-              },
-              "block_order": []
-            },
-            "text_aEtTtq": {
-              "type": "text",
-              "name": "t:names.product_description",
-              "settings": {
-                "text": "{{ closest.product.description }}",
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "group_icgrde",
-            "divider_VJhene",
-            "variant_picker_R3rGDr",
-            "buy_buttons_eYQEYi",
-            "text_aEtTtq"
-          ]
+            "icon": "truck",
+            "text": "Free UK delivery over £80"
+          }
         },
-        "disclosures": {
-          "type": "disclosures",
+        "badge_returns": {
+          "type": "trust_badge",
           "settings": {
-            "padding-block-start": 0,
-            "padding-block-end": 0
-          },
-          "blocks": {}
+            "icon": "returns",
+            "text": "30-day returns"
+          }
+        },
+        "delivery": {
+          "type": "delivery",
+          "settings": {
+            "icon": "truck",
+            "text": "Estimated UK delivery by [end]",
+            "min_days": 7,
+            "max_days": 7,
+            "skip_weekends": true
+          }
+        },
+        "acc_shipping": {
+          "type": "accordion",
+          "settings": {
+            "icon": "truck",
+            "heading": "Shipping & returns",
+            "content": "<p>Free UK delivery on orders over £80. Smaller orders show the delivery cost at checkout before you pay.</p><p>Changed your mind? You have 30 days to send your bottle back.</p>",
+            "open": false
+          }
+        },
+        "acc_care": {
+          "type": "accordion",
+          "settings": {
+            "icon": "sparkle",
+            "heading": "Materials & care",
+            "content": "<p>Made from 99.9% pure copper, with no inner lining and no plastic parts.</p><ul><li>Rinse with warm water after use and let it air-dry with the cap off.</li><li>Copper darkens naturally over time. To bring back the shine, rub with lemon juice and salt, then rinse well.</li><li>Hand wash only. Not dishwasher safe.</li></ul>",
+            "open": false
+          }
+        },
+        "acc_copper": {
+          "type": "accordion",
+          "settings": {
+            "icon": "droplet",
+            "heading": "Why copper?",
+            "content": "<p>Keeping water in copper is a centuries-old habit, especially in India, where water rested overnight in a copper vessel is known as tamra jal. Many people simply love the ritual, and the feel of a solid metal bottle.</p><p>Copper bottles are made for plain, still water. Avoid acidic, fizzy or hot drinks, which react with copper.</p><p>We don't make medical claims. If you have a health condition, please talk to your doctor.</p>",
+            "open": false
+          }
+        },
+        "payments": {
+          "type": "payment_icons",
+          "settings": {
+            "label": "Secure checkout"
+          }
+        },
+        "badge_plastic": {
+          "type": "trust_badge",
+          "settings": {
+            "icon": "leaf",
+            "text": "No plastic, no lining"
+          }
         }
       },
       "block_order": [
-        "disclosures"
+        "low_stock",
+        "badge_delivery",
+        "badge_returns",
+        "badge_plastic",
+        "delivery",
+        "acc_shipping",
+        "acc_care",
+        "acc_copper",
+        "payments"
       ],
       "settings": {
-        "content_width": "content-center-aligned",
-        "desktop_media_position": "left",
-        "equal_columns": false,
-        "limit_details_width": false,
-        "gap": 48,
-        "padding-block-start": 0,
-        "padding-block-end": 0
+        "media_ratio": "portrait",
+        "media_fit": "cover",
+        "eyebrow_source": "custom",
+        "eyebrow": "Handcrafted · 99.9% copper",
+        "placeholder_title": "Your copper bottle",
+        "show_rating": true,
+        "rating_count_label": "reviews",
+        "sale_badge": "Save [percent]%",
+        "description_mode": "full",
+        "excerpt_words": 40,
+        "show_quantity": true,
+        "add_label": "Add to bag",
+        "added_label": "Added to bag",
+        "sold_out_label": "Sold out",
+        "unavailable_label": "Unavailable",
+        "show_dynamic_checkout": true,
+        "sticky_enabled": true,
+        "choose_label": "Choose options"
+      }
+    },
+    "customer_stories": {
+      "type": "cuh-customer-stories",
+      "blocks": {
+        "story_photo": {
+          "type": "photo",
+          "settings": {
+            "quote": "Replace this with words from a real customer.",
+            "as_quote": true,
+            "name": "Customer name",
+            "detail": "Location or detail"
+          }
+        },
+        "story_quote": {
+          "type": "quote",
+          "settings": {
+            "text": "<p>Replace this with words from a real customer.</p>",
+            "name": "Customer name",
+            "detail": "Location or detail"
+          }
+        },
+        "story_video": {
+          "type": "video",
+          "settings": {
+            "quote": "Replace this with words from a real customer.",
+            "name": "Customer name",
+            "detail": "Location or detail"
+          }
+        }
+      },
+      "block_order": [
+        "story_photo",
+        "story_quote",
+        "story_video"
+      ],
+      "settings": {
+        "eyebrow": "Customer stories",
+        "heading": "From our customers.",
+        "intro": "",
+        "media_ratio": "portrait",
+        "background": "cream",
+        "editor_note": "Example card: hidden from customers until you add real content."
+      }
+    },
+    "features": {
+      "type": "cuh-features",
+      "blocks": {
+        "f_hand": {
+          "type": "feature",
+          "settings": {
+            "icon": "hand",
+            "title": "Handcrafted",
+            "text": "Each bottle is shaped and finished by hand, so no two are exactly alike."
+          }
+        },
+        "f_copper": {
+          "type": "feature",
+          "settings": {
+            "icon": "droplet",
+            "title": "99.9% pure copper",
+            "text": "Copper inside and out, with no lining or coating between the metal and your water."
+          }
+        },
+        "f_plastic": {
+          "type": "feature",
+          "settings": {
+            "icon": "leaf",
+            "title": "Zero plastic",
+            "text": "No plastic parts and no plastic lining. One bottle to replace the single-use ones."
+          }
+        },
+        "f_last": {
+          "type": "feature",
+          "settings": {
+            "icon": "shield",
+            "title": "Made to last",
+            "text": "Solid copper deepens into a warm patina and, with simple care, keeps going for years."
+          }
+        }
+      },
+      "block_order": [
+        "f_hand",
+        "f_copper",
+        "f_plastic",
+        "f_last"
+      ],
+      "settings": {
+        "eyebrow": "Why our bottles",
+        "heading": "Made the slow way, built to last.",
+        "columns": 4,
+        "background": "panel"
+      }
+    },
+    "why_copper": {
+      "type": "cuh-image-text",
+      "settings": {
+        "image_position": "left",
+        "background": "dark",
+        "eyebrow": "Element 29",
+        "heading": "Why copper?",
+        "text": "<p>People have kept water in copper vessels for thousands of years. In Ayurvedic tradition, water left to rest overnight in copper is called tamra jal, and drinking it first thing is a daily ritual.</p><p>We make our bottles from 99.9% pure copper with nothing in between: no lining, no plastic, nothing else. Just copper and water.</p>",
+        "button_label": "Shop all bottles",
+        "button_link": "/collections/all"
+      }
+    },
+    "faq": {
+      "type": "cuh-faq",
+      "blocks": {
+        "q_lining": {
+          "type": "question",
+          "settings": {
+            "question": "Why is there no lining?",
+            "answer": "<p>A lined bottle isn't really a copper bottle: your water would only ever touch the lining. Ours is 99.9% copper inside and out.</p>"
+          }
+        },
+        "q_drinks": {
+          "type": "question",
+          "settings": {
+            "question": "What can I put in it?",
+            "answer": "<p>Plain, still water at room temperature or cooler. Juice, fizzy drinks, milk and anything hot react with copper, so keep those for another bottle.</p>"
+          }
+        },
+        "q_colour": {
+          "type": "question",
+          "settings": {
+            "question": "Why is my bottle changing colour?",
+            "answer": "<p>Copper oxidises naturally and builds a darker patina over time. It's a natural process, not a defect. Lemon juice and salt bring back the shine if you prefer it bright.</p>"
+          }
+        },
+        "q_clean": {
+          "type": "question",
+          "settings": {
+            "question": "How do I clean it?",
+            "answer": "<p>Rinse with warm water and air-dry with the cap off. Every few weeks, clean the inside with lemon juice and salt, then rinse well. Hand wash only.</p>"
+          }
+        },
+        "q_returns": {
+          "type": "question",
+          "settings": {
+            "question": "Can I return it?",
+            "answer": "<p>Yes. You have 30 days to send your bottle back. Our refund policy has the details.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q_lining",
+        "q_drinks",
+        "q_colour",
+        "q_clean",
+        "q_returns"
+      ],
+      "settings": {
+        "eyebrow": "Good to know",
+        "heading": "Copper questions, answered.",
+        "intro": "<p>Everything people ask us before their first copper bottle.</p>"
       }
     },
     "product_recommendations_qggXJq": {
@@ -279,11 +279,11 @@
           "type": "text",
           "name": "t:names.header",
           "settings": {
-            "text": "<h2>You may also like </h2>",
+            "text": "<h2>You might also like</h2>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
-            "type_preset": "h4",
+            "type_preset": "h3",
             "font": "var(--font-body--family)",
             "font_size": "",
             "line_height": "normal",
@@ -324,7 +324,7 @@
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
-                "border_radius": 0,
+                "border_radius": 32,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -403,13 +403,17 @@
         "icons_shape": "none",
         "section_width": "page-width",
         "gap": 28,
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "padding-block-start": 24,
+        "padding-block-end": 72
       }
     }
   },
   "order": [
     "main",
+    "customer_stories",
+    "features",
+    "why_copper",
+    "faq",
     "product_recommendations_qggXJq"
   ]
 }

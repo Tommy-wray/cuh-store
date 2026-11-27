@@ -1,0 +1,90 @@
+{% doc %}
+  CuH mobile-standards overrides for Horizon's shared page chrome (outside the cart and footer,
+  which have their own cuh-cart-styles / cuh-footer-styles snippets). Horizon's files stay untouched.
+
+  - Page gutter: Horizon's --page-margin is max(16px, safe-area) below 750px; CuH uses 20px. It is set
+    to the CuH gutter so Horizon's announcement, collections, search, cart and product lists line up
+    with the CuH sections. From 750px Horizon's own value (40px + safe area) is restated unchanged.
+  - Body copy: Horizon's paragraph size is 14px. Below 750px, rich-text ("rte" preset) text blocks
+    without a custom size and the policy pages use 16px.
+  - Collection / search product grid: inset by the page gutter on phones (Horizon: fixed 16px).
+  - Text fields: Horizon's 14px .field__input is 16px on phones and touch screens (no iOS zoom).
+  - Tap targets: the collection / search "Filter" toggle and the search page's clear button.
+
+  Outputs no markup. Rendered from sections/cuh-header.liquid, next to cuh-cart-styles.
+
+  @example
+  {% render 'cuh-base-overrides' %}
+{% enddoc %}
+
+{% stylesheet %}
+  /* `html` outranks Horizon's single-class rules in base.css. Matches the same elements. */
+  html :is(.page-width-wide, .page-width-normal, .page-width-narrow, .page-width-content) {
+    --page-margin: var(--cuh-gutter, 20px);
+  }
+
+  /* Collection / search product grid (snippets/product-grid.liquid) when it isn't set to full width on
+     mobile: Horizon insets it by a fixed 16px (--margin-lg); use the page gutter like every other
+     section. */
+  .page-wrapper
+    .main-collection-grid:not(.collection-wrapper--full-width):not(.collection-wrapper--full-width-on-mobile) {
+    padding-inline: var(--page-margin);
+  }
+
+  .page-wrapper .text-block.rte:not(.custom-font-size),
+  .shopify-policy__body {
+    font-size: 16px;
+  }
+
+  /* Horizon's generic text fields (.field__input: the collection / search price filter, product
+     custom properties) are 14px. iOS Safari zooms into any field under 16px on focus, so they are
+     16px on phones and on every touch screen (landscape phones and tablets are wider than 750px);
+     Horizon's size returns only for a mouse or trackpad from 750px. */
+  html .field__input {
+    font-size: max(16px, var(--font-paragraph--size));
+  }
+
+  /* Collection / search "Filter" toggle (blocks/filters.liquid, phones only): 44px tall without
+     moving the row; the negative margin keeps the 22px visual footprint. */
+  .page-wrapper .facets-toggle__button {
+    min-height: 44px;
+    margin-block: -11px;
+  }
+
+  /* Search page clear button (blocks/_search-input.liquid): a 44px box around the same 24px icon,
+     shifted so the icon stays where Horizon puts it. */
+  .page-wrapper search-page-input-component .search__reset-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    inset-inline-end: calc(var(--margin-md) - 10px);
+  }
+
+  @media screen and (min-width: 750px) {
+    html :is(.page-width-wide, .page-width-normal, .page-width-narrow, .page-width-content) {
+      --page-margin: max(40px, var(--cuh-safe-inline, 0px));
+    }
+
+    .page-wrapper
+      .main-collection-grid:not(.collection-wrapper--full-width):not(.collection-wrapper--full-width-on-mobile) {
+      padding-inline: var(--padding-inline-start) var(--padding-inline-end);
+    }
+
+    .page-wrapper .text-block.rte:not(.custom-font-size),
+    .shopify-policy__body {
+      font-size: var(--font-paragraph--size);
+    }
+
+    .page-wrapper search-page-input-component .search__reset-button {
+      inset-inline-end: calc(var(--margin-lg) - 10px);
+    }
+  }
+
+  @media screen and (min-width: 750px) and (hover: hover) and (pointer: fine) {
+    html .field__input {
+      font-size: var(--font-paragraph--size);
+    }
+  }
+{% endstylesheet %}

@@ -1,0 +1,128 @@
+{% doc %}
+  CuH overrides for Horizon's footer (sections/footer.liquid, sections/footer-utilities.liquid and
+  their blocks). On phones: 44px menu links (8px apart) and a 44px "Terms and Policies" button.
+  The rest applies when a non-modal drawer squeezes the page: from 990px Horizon's cart drawer narrows
+  .page-wrapper (510px at 990, 544px at 1024), but the footer's breakpoints are viewport media
+  queries, so it keeps its 3-column desktop layout and runs past the page edge.
+
+  These rules apply Horizon's own below-750px footer layout whenever the page itself (the `cuh-page`
+  container from cuh-tokens) is narrower than 750px. Below a 750px viewport the page is the viewport
+  and these rules repeat Horizon's mobile rules, so they only change anything while a drawer is open.
+  Horizon's footer files stay untouched. Selectors carry `.page-wrapper` to outrank Horizon's rules.
+
+  Not mirrored: the menu block's mobile accordion. Its open/disabled state is driven by JS on the
+  viewport (accordion-custom-component), so the CSS-only accordion heading would show a dead toggle.
+
+  Outputs no markup. Rendered from sections/cuh-header.liquid, next to cuh-cart-styles.
+
+  @example
+  {% render 'cuh-footer-styles' %}
+{% enddoc %}
+
+{% stylesheet %}
+  /* Phones first: 44px tap targets with 8px between them (Horizon: ~17px menu links 12px apart,
+     a 14px-tall "Terms and Policies" button). Text size and colour are unchanged. */
+  .page-wrapper .footer-content .menu__item > a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .page-wrapper .footer-content .menu__item + .menu__item {
+    margin-block-start: 8px;
+  }
+
+  .page-wrapper .policy-list-trigger {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .page-wrapper .footer-content .menu__item > a {
+      display: inline;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .page-wrapper .footer-content .menu__item + .menu__item {
+      margin-block-start: var(--spacing--size);
+    }
+
+    .page-wrapper .policy-list-trigger {
+      display: inline-block;
+      min-height: 0;
+      padding-inline: 0;
+    }
+  }
+
+  @container cuh-page (max-width: 749px) {
+    /* sections/footer.liquid: one column (an isolated last item spanning 1 / -1 is then a no-op). */
+    .page-wrapper .footer-content,
+    .page-wrapper .footer-content[style*='--grid-columns'] {
+      grid-template-columns: 1fr;
+      justify-items: normal;
+    }
+
+    /* blocks/email-signup.liquid, footer only: full width, and the plain (not integrated / arrow /
+       underline) input and button stack. */
+    .page-wrapper .footer-content .email-signup-block {
+      width: 100%;
+      min-width: unset;
+    }
+
+    .page-wrapper
+      .footer-content
+      .email-signup__input-group:not(.email-signup__input-group--arrow):not(
+        .email-signup__input-group--underline
+      ):not(.email-signup__input-group--integrated) {
+      flex-direction: column;
+    }
+
+    .page-wrapper .footer-content .email-signup__input,
+    .page-wrapper .footer-content .email-signup__button {
+      width: 100%;
+    }
+
+    /* sections/footer-utilities.liquid: centered column instead of the 1fr auto 1fr grid. */
+    .page-wrapper .utilities[class] {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: inherit;
+    }
+
+    .page-wrapper .utilities[class] > :nth-child(n) {
+      justify-self: auto;
+      text-align: center;
+    }
+
+    /* blocks/social-links.liquid */
+    .page-wrapper .social-icons__wrapper {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* blocks/footer-policy-list.liquid: popover centered on its trigger. */
+    .page-wrapper .terms-policies-popover {
+      inset-inline-start: unset;
+      left: anchor(center);
+      transform: translate(-50%, 0);
+      transform-origin: 0% 100%;
+    }
+
+    [dir='rtl'] .page-wrapper .terms-policies-popover {
+      transform-origin: 100% 100%;
+    }
+
+    @supports not (position-anchor: --account-button-trigger) {
+      .page-wrapper .terms-policies-popover {
+        inset-inline-start: unset;
+        left: calc((var(--anchor-left) + (var(--anchor-width) / 2)) * 1px);
+        transform: translate(-50%, calc(-100% - 1.25rem));
+      }
+    }
+  }
+{% endstylesheet %}

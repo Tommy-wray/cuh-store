@@ -1,0 +1,77 @@
+{% doc %}
+  CuH overrides for Horizon's cart drawer (#cart-drawer) and cart page (.cart-page):
+  the CuH focus ring, 44px tap targets with 8px spacing, and a 16px discount field on phones. Horizon's own cart files stay untouched.
+
+  Outputs no markup. Rendered from sections/cuh-header.liquid, which is on every page
+  that has the drawer or the cart page.
+
+  @example
+  {% render 'cuh-cart-styles' %}
+{% enddoc %}
+
+{% stylesheet %}
+  /* Focus ring: replaces Horizon's 1px currentColor outline (and the close button's own ring). */
+  #cart-drawer :focus-visible,
+  .cart-page :focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  /* Phones first: 44px close button and quantity input. */
+  #cart-drawer .theme-drawer__close-button {
+    --private-button-size: var(--minimum-touch-target, 44px);
+  }
+
+  :is(#cart-drawer, .cart-page) .cart-items .quantity-selector {
+    --quantity-selector-width: calc(var(--minimum-touch-target, 44px) * 3);
+  }
+
+  :is(#cart-drawer, .cart-page) .cart-items .quantity-selector input[type='number'] {
+    align-self: stretch;
+    min-height: var(--minimum-touch-target, 44px);
+  }
+
+  /* Discount code field: 16px so iOS Safari doesn't zoom on focus (Horizon: 14px). */
+  :is(#cart-drawer, .cart-page) .cart-discount__input {
+    font-size: 16px;
+  }
+
+  /* 8px between the "Discount" toggle and the field / Apply button (Horizon: 4px). The content box
+     has a fixed height, so it grows by the same 4px. */
+  :is(#cart-drawer, .cart-page) .cart-discount__form {
+    padding-block-start: 8px;
+  }
+
+  :is(#cart-drawer, .cart-page) .cart-discount__content {
+    height: calc(var(--button-size) + 8px + var(--padding-sm));
+  }
+
+  /* Product title link: an inline link, so block padding grows its hit area to 44px without moving
+     any text (an inline box is its font's content area, ~1.2em, plus this padding). */
+  :is(#cart-drawer, .cart-page) .cart-items__title {
+    padding-block: max(0px, (44px - 1.15em) / 2);
+  }
+
+  /* From 750px Horizon's own sizes return (34px close button, 105px / 36px quantity selector). */
+  @media screen and (min-width: 750px) {
+    #cart-drawer .theme-drawer__close-button {
+      --private-button-size: 34px;
+    }
+
+    :is(#cart-drawer, .cart-page) .cart-items .quantity-selector {
+      --quantity-selector-width: 105px;
+    }
+
+    :is(#cart-drawer, .cart-page) .cart-items .quantity-selector input[type='number'] {
+      min-height: 0;
+    }
+  }
+
+  /* Horizon's 14px discount field returns only for a mouse or trackpad: touch screens wider than
+     750px (landscape phones, tablets) would still zoom on focus. */
+  @media screen and (min-width: 750px) and (hover: hover) and (pointer: fine) {
+    :is(#cart-drawer, .cart-page) .cart-discount__input {
+      font-size: var(--font-size--sm);
+    }
+  }
+{% endstylesheet %}

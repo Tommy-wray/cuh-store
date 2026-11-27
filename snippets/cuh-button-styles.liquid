@@ -1,0 +1,82 @@
+{% doc %}
+  Shared CuH pill buttons: `.cuh-button` plus `--primary` / `--secondary`, and
+  `--block` for full-width buttons. Works on both <a> and <button>.
+
+  Outputs no markup. Render it from any section that uses the classes so the
+  dependency is explicit; the CSS itself ships in the theme's stylesheet bundle.
+
+  @example
+  {% render 'cuh-button-styles' %}
+  <a class="cuh-button cuh-button--primary" href="/collections/all">Shop</a>
+{% enddoc %}
+
+{% stylesheet %}
+  .cuh-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 15px 30px;
+    border: 1.5px solid var(--cuh-copper);
+    border-radius: var(--cuh-radius-pill);
+    font-family: var(--cuh-font-body);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    appearance: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .cuh-button--block {
+    display: flex;
+    width: 100%;
+  }
+
+  .cuh-button--primary {
+    background: var(--cuh-copper);
+    color: #FFF6EC;
+  }
+
+  .cuh-button--primary:hover {
+    background: var(--cuh-text);
+    border-color: var(--cuh-text);
+  }
+
+  .cuh-button--secondary {
+    background: transparent;
+    color: var(--cuh-copper);
+  }
+
+  .cuh-button--secondary:hover {
+    background: var(--cuh-copper);
+    color: #FFF6EC;
+  }
+
+  .cuh-button:disabled,
+  .cuh-button[aria-disabled='true'] {
+    background: transparent;
+    border-color: var(--cuh-border);
+    color: var(--cuh-muted);
+    cursor: not-allowed;
+  }
+
+  .cuh-button:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  /* Labels may wrap on the narrowest phones rather than overflow; keep them on one line from tablet up. */
+  @container cuh-page (min-width: 750px) {
+    .cuh-button {
+      white-space: nowrap;
+    }
+  }
+{% endstylesheet %}

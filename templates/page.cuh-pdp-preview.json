@@ -1,0 +1,239 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "cuh-product",
+      "blocks": {
+        "low_stock": {
+          "type": "low_stock",
+          "settings": {
+            "threshold": 5,
+            "text": "Only [count] left in stock"
+          }
+        },
+        "badge_delivery": {
+          "type": "trust_badge",
+          "settings": {
+            "icon": "truck",
+            "text": "Free UK delivery over £80"
+          }
+        },
+        "badge_returns": {
+          "type": "trust_badge",
+          "settings": {
+            "icon": "returns",
+            "text": "30-day returns"
+          }
+        },
+        "delivery": {
+          "type": "delivery",
+          "settings": {
+            "icon": "truck",
+            "text": "Estimated UK delivery by [end]",
+            "min_days": 7,
+            "max_days": 7,
+            "skip_weekends": true
+          }
+        },
+        "acc_shipping": {
+          "type": "accordion",
+          "settings": {
+            "icon": "truck",
+            "heading": "Shipping & returns",
+            "content": "<p>Free UK delivery on orders over £80. Smaller orders show the delivery cost at checkout before you pay.</p><p>Changed your mind? You have 30 days to send your bottle back.</p>",
+            "open": false
+          }
+        },
+        "acc_care": {
+          "type": "accordion",
+          "settings": {
+            "icon": "sparkle",
+            "heading": "Materials & care",
+            "content": "<p>Made from 99.9% pure copper, with no inner lining and no plastic parts.</p><ul><li>Rinse with warm water after use and let it air-dry with the cap off.</li><li>Copper darkens naturally over time. To bring back the shine, rub with lemon juice and salt, then rinse well.</li><li>Hand wash only. Not dishwasher safe.</li></ul>",
+            "open": false
+          }
+        },
+        "acc_copper": {
+          "type": "accordion",
+          "settings": {
+            "icon": "droplet",
+            "heading": "Why copper?",
+            "content": "<p>Keeping water in copper is a centuries-old habit, especially in India, where water rested overnight in a copper vessel is known as tamra jal. Many people simply love the ritual, and the feel of a solid metal bottle.</p><p>Copper bottles are made for plain, still water. Avoid acidic, fizzy or hot drinks, which react with copper.</p><p>We don't make medical claims. If you have a health condition, please talk to your doctor.</p>",
+            "open": false
+          }
+        },
+        "payments": {
+          "type": "payment_icons",
+          "settings": {
+            "label": "Secure checkout"
+          }
+        },
+        "badge_plastic": {
+          "type": "trust_badge",
+          "settings": {
+            "icon": "leaf",
+            "text": "No plastic, no lining"
+          }
+        }
+      },
+      "block_order": [
+        "low_stock",
+        "badge_delivery",
+        "badge_returns",
+        "badge_plastic",
+        "delivery",
+        "acc_shipping",
+        "acc_care",
+        "acc_copper",
+        "payments"
+      ],
+      "settings": {
+        "media_ratio": "portrait",
+        "media_fit": "cover",
+        "eyebrow_source": "custom",
+        "eyebrow": "Handcrafted · 99.9% copper",
+        "placeholder_title": "Your copper bottle",
+        "show_rating": true,
+        "rating_count_label": "reviews",
+        "sale_badge": "Save [percent]%",
+        "description_mode": "excerpt",
+        "excerpt_words": 40,
+        "show_quantity": true,
+        "add_label": "Add to bag",
+        "added_label": "Added to bag",
+        "sold_out_label": "Sold out",
+        "unavailable_label": "Unavailable",
+        "show_dynamic_checkout": true,
+        "sticky_enabled": true,
+        "choose_label": "Choose options"
+      }
+    },
+    "features": {
+      "type": "cuh-features",
+      "blocks": {
+        "f_hand": {
+          "type": "feature",
+          "settings": {
+            "icon": "hand",
+            "title": "Handcrafted",
+            "text": "Each bottle is shaped and finished by hand, so no two are exactly alike."
+          }
+        },
+        "f_copper": {
+          "type": "feature",
+          "settings": {
+            "icon": "droplet",
+            "title": "99.9% pure copper",
+            "text": "Copper inside and out, with no lining or coating between the metal and your water."
+          }
+        },
+        "f_plastic": {
+          "type": "feature",
+          "settings": {
+            "icon": "leaf",
+            "title": "Zero plastic",
+            "text": "No plastic parts and no plastic lining. One bottle to replace the single-use ones."
+          }
+        },
+        "f_last": {
+          "type": "feature",
+          "settings": {
+            "icon": "shield",
+            "title": "Made to last",
+            "text": "Solid copper deepens into a warm patina and, with simple care, keeps going for years."
+          }
+        }
+      },
+      "block_order": [
+        "f_hand",
+        "f_copper",
+        "f_plastic",
+        "f_last"
+      ],
+      "settings": {
+        "eyebrow": "Why our bottles",
+        "heading": "Made the slow way, built to last.",
+        "columns": 4,
+        "background": "panel"
+      }
+    },
+    "why_copper": {
+      "type": "cuh-image-text",
+      "settings": {
+        "image_position": "left",
+        "background": "dark",
+        "eyebrow": "Element 29",
+        "heading": "Why copper?",
+        "text": "<p>People have kept water in copper vessels for thousands of years. In Ayurvedic tradition, water left to rest overnight in copper is called tamra jal, and drinking it first thing is a daily ritual.</p><p>We make our bottles from 99.9% pure copper with nothing in between: no lining, no plastic, nothing else. Just copper and water.</p>",
+        "button_label": "Shop all bottles",
+        "button_link": "/collections/all"
+      }
+    },
+    "faq": {
+      "type": "cuh-faq",
+      "blocks": {
+        "q_lining": {
+          "type": "question",
+          "settings": {
+            "question": "Why is there no lining?",
+            "answer": "<p>A lined bottle isn't really a copper bottle: your water would only ever touch the lining. Ours is 99.9% copper inside and out.</p>"
+          }
+        },
+        "q_drinks": {
+          "type": "question",
+          "settings": {
+            "question": "What can I put in it?",
+            "answer": "<p>Plain, still water at room temperature or cooler. Juice, fizzy drinks, milk and anything hot react with copper, so keep those for another bottle.</p>"
+          }
+        },
+        "q_colour": {
+          "type": "question",
+          "settings": {
+            "question": "Why is my bottle changing colour?",
+            "answer": "<p>Copper oxidises naturally and builds a darker patina over time. It's a natural process, not a defect. Lemon juice and salt bring back the shine if you prefer it bright.</p>"
+          }
+        },
+        "q_clean": {
+          "type": "question",
+          "settings": {
+            "question": "How do I clean it?",
+            "answer": "<p>Rinse with warm water and air-dry with the cap off. Every few weeks, clean the inside with lemon juice and salt, then rinse well. Hand wash only.</p>"
+          }
+        },
+        "q_returns": {
+          "type": "question",
+          "settings": {
+            "question": "Can I return it?",
+            "answer": "<p>Yes. You have 30 days to send your bottle back. Our refund policy has the details.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q_lining",
+        "q_drinks",
+        "q_colour",
+        "q_clean",
+        "q_returns"
+      ],
+      "settings": {
+        "eyebrow": "Good to know",
+        "heading": "Copper questions, answered.",
+        "intro": "<p>Everything people ask us before their first copper bottle.</p>"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "features",
+    "why_copper",
+    "faq"
+  ]
+}

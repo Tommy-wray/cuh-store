@@ -2,6 +2,7 @@
   assign s = section.settings
   assign card_product = s.card_product
 -%}
+{%- render 'cuh-button-styles' -%}
 <div class="cuh-hero">
   <div class="cuh-hero__content">
     {%- if s.eyebrow != blank -%}
@@ -16,15 +17,15 @@
       <p class="cuh-hero__subtext">{{ s.subtext }}</p>
     {%- endif -%}
 
-    {%- if s.primary_label != blank or s.secondary_label != blank -%}
+    {%- if s.primary_label != blank or s.secondary_label != blank and s.secondary_link != blank -%}
       <div class="cuh-hero__buttons">
         {%- if s.primary_label != blank -%}
           <a class="cuh-button cuh-button--primary" href="{{ s.primary_link | default: routes.all_products_collection_url }}">
             {{- s.primary_label -}}
           </a>
         {%- endif -%}
-        {%- if s.secondary_label != blank -%}
-          <a class="cuh-button cuh-button--secondary" href="{{ s.secondary_link | default: '#' }}">
+        {%- if s.secondary_label != blank and s.secondary_link != blank -%}
+          <a class="cuh-button cuh-button--secondary" href="{{ s.secondary_link }}">
             {{- s.secondary_label -}}
           </a>
         {%- endif -%}
@@ -54,7 +55,7 @@
             loading: 'eager',
             fetchpriority: 'high',
             widths: '600, 800, 1000, 1200, 1400, 1600',
-            sizes: '(min-width: 990px) 48vw, 100vw'
+            sizes: '(min-width: 990px) min(48vw, 700px), 100vw'
         }}
       {%- else -%}
         {{ 'product-1' | placeholder_svg_tag: 'cuh-hero__placeholder' }}
@@ -96,12 +97,13 @@
 </div>
 
 {% stylesheet %}
+  /* Mobile first: base is the smallest phone; 750px (tablet) and 990px (desktop) add larger layouts. */
   .cuh-hero {
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    gap: 64px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
     align-items: center;
-    padding: 80px 56px 72px;
+    padding: 40px var(--cuh-gutter) 48px;
     background: var(--cuh-bg);
     color: var(--cuh-text);
     font-family: var(--cuh-font-body);
@@ -130,6 +132,7 @@
   }
 
   .cuh-hero__heading {
+    max-width: 100%;
     color: var(--cuh-text);
     font-family: var(--cuh-font-heading);
     font-weight: 400;
@@ -138,13 +141,14 @@
     letter-spacing: normal;
     text-transform: none;
     text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
   .cuh-hero__subtext {
     max-width: 470px;
     color: var(--cuh-muted);
     font-family: var(--cuh-font-body);
-    font-size: 19px;
+    font-size: 17px;
     line-height: 1.6;
   }
 
@@ -152,45 +156,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+    max-width: 100%;
   }
 
-  .cuh-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 15px 30px;
-    border: 1.5px solid var(--cuh-copper);
-    border-radius: var(--cuh-radius-pill);
-    font-family: var(--cuh-font-body);
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.2;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  }
-
-  .cuh-button--primary {
-    background: var(--cuh-copper);
-    color: #FFF6EC;
-  }
-
-  .cuh-button--primary:hover {
-    background: var(--cuh-text);
-    border-color: var(--cuh-text);
-  }
-
-  .cuh-button--secondary {
-    background: transparent;
-    color: var(--cuh-copper);
-  }
-
-  .cuh-button--secondary:hover {
-    background: var(--cuh-copper);
-    color: #FFF6EC;
-  }
-
-  .cuh-button:focus-visible,
   .cuh-hero__card--link:focus-visible {
     outline: 2px solid var(--cuh-copper);
     outline-offset: 2px;
@@ -232,8 +200,8 @@
 
   .cuh-hero__media {
     position: relative;
-    height: 580px;
-    border-radius: var(--cuh-radius-media);
+    height: clamp(380px, 100vw, 580px);
+    border-radius: 24px;
     overflow: hidden;
     background: var(--cuh-placeholder-bg);
   }
@@ -255,11 +223,12 @@
 
   .cuh-hero__card {
     position: absolute;
-    left: -28px;
-    bottom: 40px;
+    left: 16px;
+    bottom: 16px;
     display: flex;
     align-items: center;
     gap: 14px;
+    max-width: calc(100% - 32px);
     padding: 16px 18px;
     background: var(--cuh-bg);
     border: 1px solid var(--cuh-border);
@@ -273,6 +242,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
   }
 
   .cuh-hero__card-title {
@@ -291,35 +261,40 @@
     color: var(--cuh-copper);
   }
 
-  @media screen and (max-width: 989px) {
+  /* Tablet */
+  @container cuh-page (min-width: 750px) {
     .cuh-hero {
-      grid-template-columns: minmax(0, 1fr);
       gap: 48px;
-      padding: 48px 24px 56px;
-    }
-
-    .cuh-hero__media {
-      height: clamp(380px, 100vw, 580px);
-    }
-
-    .cuh-hero__card {
-      left: 16px;
-      bottom: 16px;
-    }
-  }
-
-  @media screen and (max-width: 749px) {
-    .cuh-hero {
-      padding: 40px 20px 48px;
-      gap: 40px;
+      padding: 48px var(--cuh-gutter-tablet) 56px;
     }
 
     .cuh-hero__subtext {
-      font-size: 17px;
+      font-size: 19px;
     }
 
     .cuh-hero__media {
-      border-radius: 24px;
+      border-radius: var(--cuh-radius-media);
+    }
+  }
+
+  /* Desktop */
+  @container cuh-page (min-width: 990px) {
+    .cuh-hero {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 64px;
+      /* Content and media cap at Horizon's page width, like .page-width sections, so at wide screens
+         they line up with the header, footer and collection content. */
+      padding: 80px max(var(--cuh-gutter-desktop), (100% - var(--cuh-page-content-width)) / 2) 72px;
+    }
+
+    .cuh-hero__media {
+      height: 580px;
+    }
+
+    .cuh-hero__card {
+      left: -28px;
+      bottom: 40px;
+      max-width: calc(100% + 28px - 24px);
     }
   }
 {% endstylesheet %}
@@ -373,7 +348,8 @@
     {
       "type": "url",
       "id": "secondary_link",
-      "label": "Secondary button link"
+      "label": "Secondary button link",
+      "info": "The button is hidden until a link is set."
     },
     {
       "type": "header",
@@ -399,13 +375,13 @@
       "type": "text",
       "id": "card_title",
       "label": "Title (no product selected)",
-      "default": "The Engraved"
+      "default": "The CuH Classic"
     },
     {
       "type": "text",
       "id": "card_detail",
       "label": "Detail (no product selected)",
-      "default": "1000 ml · from £55"
+      "default": "1 litre"
     },
     {
       "type": "text",

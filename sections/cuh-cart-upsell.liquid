@@ -1,0 +1,121 @@
+{%- liquid
+  assign s = section.settings
+  assign candidates = s.products
+  assign recommendations_url = ''
+  assign anchor_product_id = ''
+  assign performed = false
+
+  # Fallback: complementary products (Search & Discovery) for the first line in the bag.
+  # The cart page render has no recommendations, so <cuh-cart-upsell> re-renders this section through
+  # the recommendations URL; that render sees `recommendations.performed?`.
+  if s.products == blank and s.use_recommendations and cart.item_count > 0
+    assign anchor_product_id = cart.items.first.product_id | append: ''
+    assign recommendations_url = routes.product_recommendations_url | append: '?intent=complementary&limit=10&product_id=' | append: anchor_product_id
+    if recommendations.performed? and recommendations.intent == 'complementary'
+      assign candidates = recommendations.products
+      assign performed = true
+    else
+      assign candidates = blank
+    endif
+  endif
+-%}
+{%- render 'cuh-cart-upsell',
+  products: candidates,
+  limit: s.max_products,
+  heading: s.heading,
+  subtext: s.subtext,
+  add_label: s.add_label,
+  sold_out_label: s.sold_out_label,
+  added_message: s.added_message,
+  section_id: section.id,
+  recommendations_url: recommendations_url,
+  recommendations_performed: performed,
+  anchor_product_id: anchor_product_id,
+  background: s.background
+-%}
+
+{% schema %}
+{
+  "name": "CuH bag add-ons",
+  "tag": "div",
+  "class": "cuh-upsell-section",
+  "enabled_on": {
+    "templates": ["cart"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Goes well with"
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Subtext",
+      "info": "Optional short line under the heading."
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Add-on products",
+      "limit": 8,
+      "info": "Products already in the bag, and sold-out products, are hidden automatically."
+    },
+    {
+      "type": "checkbox",
+      "id": "use_recommendations",
+      "label": "Show complementary products when none are picked",
+      "info": "Uses the complementary products set in Shopify's Search & Discovery app for the first product in the bag.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Maximum products shown",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "options": [
+        { "value": "bg", "label": "Cream" },
+        { "value": "panel", "label": "Panel" }
+      ],
+      "default": "panel"
+    },
+    {
+      "type": "header",
+      "content": "Labels"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Add button",
+      "default": "Add"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_label",
+      "label": "Sold out button",
+      "default": "Sold out"
+    },
+    {
+      "type": "text",
+      "id": "added_message",
+      "label": "Added announcement",
+      "info": "Read out by screen readers after an add. [product] is replaced by the product title.",
+      "default": "[product] added to your bag"
+    }
+  ],
+  "presets": [
+    {
+      "name": "CuH bag add-ons"
+    }
+  ]
+}
+{% endschema %}

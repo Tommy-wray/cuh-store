@@ -1,8 +1,18 @@
 {%- liquid
   assign menu = section.settings.menu
   assign logo_size = section.settings.logo_size
+
+  # Horizon renders theme-drawer#cart-drawer globally (layout/theme.liquid) under the same condition.
+  # The bag links stay real links to /cart; cuh-header.js upgrades the marked ones into drawer triggers.
+  assign cart_drawer_attr = ''
+  if settings.cart_type == 'drawer' and template.name != 'cart'
+    assign cart_drawer_attr = 'data-cuh-cart-drawer-trigger'
+  endif
 -%}
 <script src="{{ 'cuh-header.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{%- render 'cuh-base-overrides' -%}
+{%- render 'cuh-cart-styles' -%}
+{%- render 'cuh-footer-styles' -%}
 
 <cuh-header class="cuh-header">
   <div class="cuh-header__inner">
@@ -56,7 +66,7 @@
           </li>
         {%- endif -%}
         <li>
-          <a class="cuh-header__link" href="{{ routes.cart_url }}">
+          <a class="cuh-header__link" href="{{ routes.cart_url }}" {{ cart_drawer_attr }}>
             {{- section.settings.bag_label }} (<span data-cuh-cart-count>{{ cart.item_count }}</span>)
           </a>
         </li>
@@ -67,6 +77,7 @@
         href="{{ routes.cart_url }}"
         aria-label="{{ section.settings.bag_label | escape }}, {{ 'accessibility.cart_count' | t }}: {{ cart.item_count }}"
         data-cuh-cart-link
+        {{ cart_drawer_attr }}
         data-cuh-cart-label="{{ section.settings.bag_label | escape }}, {{ 'accessibility.cart_count' | t | escape }}: "
       >
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true" focusable="false">
@@ -128,7 +139,7 @@
             <li><a class="cuh-drawer__sublink" href="{{ routes.account_url }}">{{ section.settings.account_label }}</a></li>
           {%- endif -%}
           <li>
-            <a class="cuh-drawer__sublink" href="{{ routes.cart_url }}">
+            <a class="cuh-drawer__sublink" href="{{ routes.cart_url }}" {{ cart_drawer_attr }}>
               {{- section.settings.bag_label }} (<span data-cuh-cart-count>{{ cart.item_count }}</span>)
             </a>
           </li>
@@ -139,8 +150,12 @@
 </cuh-header>
 
 {% stylesheet %}
+  /* The header lays itself out by its own width, not the viewport's: from 990px Horizon's cart drawer
+     squeezes the page (.page-wrapper--drawer-open), so a 1024px window can leave the header ~540px wide.
+     Below 750px of header width it uses the compact menu + bag icon layout. */
   .cuh-header {
     display: block;
+    container: cuh-header / inline-size;
     background: var(--cuh-bg);
     border-bottom: 1px solid var(--cuh-border);
     color: var(--cuh-text);
@@ -151,7 +166,7 @@
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: 20px 56px;
+    padding: 14px var(--cuh-gutter);
   }
 
   .cuh-header__start {
@@ -171,7 +186,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 28px;
+    /* Links have 44px boxes with -13px block margins; a 26px row gap keeps their tap areas from
+       overlapping if the row ever wraps. */
+    gap: 26px 28px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -193,7 +210,14 @@
     transition: color 0.15s ease;
   }
 
+  /* 44px tap targets; the negative block margin keeps the visual rhythm of the 14px text. */
   .cuh-header__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-block: -13px;
     font-size: 14px;
     font-weight: 600;
     line-height: 1.4;
@@ -219,7 +243,10 @@
 
   .cuh-header__logo {
     display: inline-flex;
+    align-items: center;
     justify-self: center;
+    min-height: 44px;
+    margin-block: -8px;
   }
 
   .cuh-header__menu-toggle,
@@ -236,13 +263,15 @@
     cursor: pointer;
   }
 
-  .cuh-header__menu-toggle,
-  .cuh-header__bag-icon {
+  /* Mobile first: menu toggle and bag icon show by default; the inline nav takes over from 750px. */
+  .cuh-header__nav,
+  .cuh-header__list--actions {
     display: none;
   }
 
   .cuh-header__bag-icon {
     position: relative;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 44px;
@@ -252,33 +281,38 @@
 
   .cuh-header__bag-count {
     position: absolute;
-    top: 6px;
-    right: 3px;
-    min-width: 17px;
-    height: 17px;
+    top: 5px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
     padding: 0 4px;
     border-radius: var(--cuh-radius-pill);
     background: var(--cuh-copper);
     color: #FFF6EC;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    line-height: 17px;
+    line-height: 18px;
     text-align: center;
   }
 
-  @media screen and (max-width: 749px) {
+  @container cuh-header (min-width: 750px) {
+    /* Content caps at Horizon's page width (as .page-width sections do), so from ~1550px the logo
+       row lines up with the footer, collection and cart content. */
     .cuh-header__inner {
-      padding: 14px 20px;
+      padding: 20px max(var(--cuh-gutter-desktop), (100% - var(--cuh-page-content-width)) / 2);
     }
 
-    .cuh-header__nav,
+    .cuh-header__nav {
+      display: block;
+    }
+
     .cuh-header__list--actions {
-      display: none;
+      display: flex;
     }
 
     .cuh-header__menu-toggle,
     .cuh-header__bag-icon {
-      display: inline-flex;
+      display: none;
     }
   }
 
@@ -322,7 +356,10 @@
 
   .cuh-drawer__panel {
     min-height: 100%;
-    padding: 18px 24px 32px;
+    /* The drawer is pinned to the top, left and bottom screen edges: clear the notch, rounded
+       corners and home indicator (viewport-fit=cover). */
+    padding: max(18px, env(safe-area-inset-top, 0px)) 24px calc(32px + var(--cuh-safe-bottom))
+      max(24px, env(safe-area-inset-left, 0px));
     box-sizing: border-box;
   }
 
@@ -361,10 +398,12 @@
     list-style: none;
   }
 
+  /* 22px line + 11px padding = 44px tap target. */
   .cuh-drawer__sublink {
     display: block;
-    padding: 8px 0;
-    font-size: 15px;
+    padding: 11px 0;
+    line-height: 22px;
+    font-size: 16px;
     font-weight: 600;
   }
 

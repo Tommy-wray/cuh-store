@@ -1,0 +1,549 @@
+{% doc %}
+  CuH "Goes well with" bag cross-sell. Shared by the cart page section (sections/cuh-cart-upsell.liquid)
+  and, if it is ever wired in, the cart drawer.
+
+  Filters the candidate products down to ones that are available and not already in the cart, then
+  renders up to `limit` compact cards. Each card reuses Horizon's <product-form-component> and
+  <add-to-cart-component>, so the add fires `shopify:cart:lines-update` and Horizon re-renders the
+  cart lines, subtotal and bag count. <cuh-cart-upsell> (assets/cuh-cart-upsell.js) then re-renders
+  this list, shows the loading state and announces the add.
+
+  The <cuh-cart-upsell> element is always output (empty and `hidden` when there is nothing to show)
+  so it can bring the list back after a cart change; it has no visible content or heading then.
+
+  @param {product[]} [products] - Candidate add-on products, in display order
+  @param {number} [limit] - Max cards to show (default 4)
+  @param {string} [heading] - Heading text
+  @param {string} [subtext] - Optional short line under the heading
+  @param {string} add_label - Button label for adding a product
+  @param {string} sold_out_label - Button label when the selected variant is sold out
+  @param {string} [added_message] - Live announcement after an add; `[product]` is replaced by the title
+  @param {string} [section_id] - Section to re-render after cart changes. Leave blank inside the cart drawer, which re-renders itself.
+  @param {string} [recommendations_url] - Complementary recommendations URL (without section_id) for re-renders when there are no picked products
+  @param {boolean} [recommendations_performed] - Whether `products` already came from that URL
+  @param {string} [anchor_product_id] - Product the recommendations are for (the first line in the cart)
+  @param {string} [background] - 'bg' | 'panel'
+
+  @example
+  {% render 'cuh-cart-upsell', products: section.settings.products, limit: 4, heading: 'Goes well with', add_label: 'Add', sold_out_label: 'Sold out', section_id: section.id %}
+{% enddoc %}
+{%- liquid
+  assign max_cards = limit | default: 4
+  assign cart_product_ids = cart.items | map: 'product_id' | join: ',' | split: ','
+
+  assign shown = 0
+  assign card_handles = ''
+  unless cart.empty?
+    for candidate in products
+      if shown >= max_cards
+        break
+      endif
+      unless candidate.available
+        continue
+      endunless
+      assign candidate_id = candidate.id | append: ''
+      if cart_product_ids contains candidate_id
+        continue
+      endif
+      assign card_key = '|' | append: candidate_id | append: '|'
+      if card_handles contains card_key
+        continue
+      endif
+      assign card_handles = card_handles | append: card_key
+      assign shown = shown | plus: 1
+    endfor
+  endunless
+-%}
+{%- render 'cuh-button-styles' -%}
+<script src="{{ 'cuh-cart-upsell.js' | asset_url }}" type="module"></script>
+
+<cuh-cart-upsell
+  class="cuh-upsell cuh-upsell--{{ background | default: 'bg' }}"
+  {% if section_id != blank %}
+    data-section-id="{{ section_id }}"
+  {% endif %}
+  {% if recommendations_url != blank %}
+    data-recommendations-url="{{ recommendations_url }}"
+    data-recommendations-performed="{{ recommendations_performed | default: false }}"
+  {% endif %}
+  {% if anchor_product_id != blank %}
+    data-anchor-product-id="{{ anchor_product_id }}"
+  {% endif %}
+  data-added-message="{{ added_message | escape }}"
+  data-count="{{ shown }}"
+  {% if shown == 0 %}
+    hidden
+  {% endif %}
+>
+  {%- if shown > 0 -%}
+    {%- assign heading_id = 'CuhUpsellHeading-' | append: section_id -%}
+    <section class="cuh-upsell__inner" {% if heading != blank %}aria-labelledby="{{ heading_id }}"{% endif %}>
+      {%- if heading != blank or subtext != blank -%}
+        <div class="cuh-upsell__header">
+          {%- if heading != blank -%}
+            <h2 class="cuh-upsell__heading" id="{{ heading_id }}" tabindex="-1" data-cuh-upsell-heading>{{ heading }}</h2>
+          {%- endif -%}
+          {%- if subtext != blank -%}
+            <p class="cuh-upsell__subtext">{{ subtext }}</p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="cuh-upsell__scroller">
+        <ul class="cuh-upsell__list" role="list">
+          {%- for p in products -%}
+            {%- liquid
+              assign p_id = p.id | append: ''
+              assign p_key = '|' | append: p_id | append: '|'
+              unless card_handles contains p_key
+                continue
+              endunless
+              assign card_handles = card_handles | remove: p_key
+
+              assign variant = p.selected_or_first_available_variant
+              assign available_variants = p.variants | where: 'available'
+              assign has_choice = false
+              if available_variants.size > 1
+                assign has_choice = true
+              endif
+              assign card_id = section_id | append: '-' | append: p.id
+              assign image = variant.featured_media.preview_image | default: p.featured_media.preview_image
+            -%}
+            <li class="cuh-upsell__card" data-cuh-upsell-card data-product-id="{{ p.id }}">
+              <a class="cuh-upsell__media" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+                {%- if image -%}
+                  {{-
+                    image
+                    | image_url: width: 480
+                    | image_tag:
+                      widths: '160, 240, 320, 400, 480',
+                      sizes: '(min-width: 1440px) 340px, (min-width: 750px) calc((100vw - 120px) / 4), clamp(128px, 40vw, 220px)',
+                      loading: 'lazy',
+                      alt: image.alt | default: p.title,
+                      class: 'cuh-upsell__image'
+                  -}}
+                {%- else -%}
+                  {{- 'product-1' | placeholder_svg_tag: 'cuh-upsell__placeholder' -}}
+                {%- endif -%}
+              </a>
+
+              <div class="cuh-upsell__body">
+                <h3 class="cuh-upsell__title" id="CuhUpsellTitle-{{ card_id }}">
+                  <a href="{{ p.url }}">{{ p.title | escape }}</a>
+                </h3>
+
+                <p
+                  class="cuh-upsell__price"
+                  data-cuh-upsell-price
+                  data-label-sale="{{ 'content.price_sale' | t | escape }}"
+                  data-label-regular="{{ 'content.price_regular' | t | escape }}"
+                >
+                  {%- if variant.compare_at_price > variant.price -%}
+                    <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
+                    <span class="cuh-upsell__price-now">{{ variant.price | money }}</span>
+                    <span class="visually-hidden">&nbsp;{{ 'content.price_regular' | t }}&nbsp;</span>
+                    <s class="cuh-upsell__price-was">{{ variant.compare_at_price | money }}</s>
+                  {%- else -%}
+                    <span class="cuh-upsell__price-now">{{ variant.price | money }}</span>
+                  {%- endif -%}
+                </p>
+
+                <product-form-component
+                  class="cuh-upsell__form"
+                  data-section-id="{{ section_id }}"
+                  data-product-id="{{ p.id }}"
+                  data-product-url="{{ p.url }}"
+                  on:submit="/handleSubmit"
+                  data-quantity-default="{{ variant.quantity_rule.min | default: 1 }}"
+                  data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}"
+                >
+                  <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+                  {%- assign form_id = 'CuhUpsellForm-' | append: card_id -%}
+                  {%- form 'product', p, id: form_id, class: 'cuh-upsell__buy', data-type: 'add-to-cart-form' -%}
+                    <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
+
+                    {%- if has_choice -%}
+                      {%- liquid
+                        assign option_label = p.options | join: ' / '
+                        if option_label == blank
+                          assign option_label = 'content.variant' | t
+                        endif
+                      -%}
+                      <label class="visually-hidden" for="CuhUpsellVariant-{{ card_id }}">
+                        {{- option_label | escape -}}
+                      </label>
+                      <select
+                        id="CuhUpsellVariant-{{ card_id }}"
+                        class="cuh-upsell__select"
+                        data-cuh-upsell-variant
+                      >
+                        {%- for v in available_variants -%}
+                          <option
+                            value="{{ v.id }}"
+                            data-price="{{ v.price | money | escape }}"
+                            {% if v.compare_at_price > v.price %}
+                              data-compare-price="{{ v.compare_at_price | money | escape }}"
+                            {% endif %}
+                            {% if v.id == variant.id %}
+                              selected
+                            {% endif %}
+                          >
+                            {{- v.title | escape -}}
+                          </option>
+                        {%- endfor -%}
+                      </select>
+                    {%- endif -%}
+
+                    <span class="cuh-upsell__error hidden" ref="addToCartTextError">
+                      <span class="svg-wrapper">
+                        {{- 'icon-error.svg' | inline_asset_content -}}
+                      </span>
+                    </span>
+
+                    <add-to-cart-component ref="addToCartButtonContainer" data-add-to-cart-animation="false">
+                      <button
+                        type="submit"
+                        name="add"
+                        class="cuh-button cuh-button--secondary cuh-button--block cuh-upsell__add"
+                        ref="addToCartButton"
+                        on:click="/handleClick"
+                        aria-describedby="CuhUpsellTitle-{{ card_id }}"
+                        {% unless variant.available %}
+                          disabled
+                        {% endunless %}
+                      >
+                        <span class="cuh-upsell__spinner" aria-hidden="true"></span>
+                        <span class="cuh-upsell__add-label">
+                          {%- if variant.available -%}{{ add_label }}{%- else -%}{{ sold_out_label }}{%- endif -%}
+                        </span>
+                      </button>
+                    </add-to-cart-component>
+                  {%- endform -%}
+                </product-form-component>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </section>
+  {%- endif -%}
+</cuh-cart-upsell>
+
+{% stylesheet %}
+  .cuh-upsell {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    padding: clamp(40px, 6vw, 64px) var(--cuh-gutter);
+    background: var(--cuh-bg);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+  }
+
+  .cuh-upsell[hidden] {
+    display: none;
+  }
+
+  .cuh-upsell--panel {
+    background: var(--cuh-panel);
+    border-block: 1px solid var(--cuh-border);
+  }
+
+  .cuh-upsell__inner {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(20px, 3vw, 28px);
+    min-width: 0;
+    max-width: var(--cuh-page-content-width, 1440px);
+    margin: 0 auto;
+  }
+
+  .cuh-upsell__header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 640px;
+  }
+
+  .cuh-upsell__heading {
+    margin: 0;
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-heading);
+    font-weight: 400;
+    font-size: clamp(24px, 2vw + 16px, 34px);
+    line-height: 1.1;
+    letter-spacing: normal;
+    text-transform: none;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-upsell__heading:focus {
+    outline: none;
+  }
+
+  .cuh-upsell__heading:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  .cuh-upsell__subtext {
+    margin: 0;
+    color: var(--cuh-muted);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  /* Phones: a scroll-snap row that bleeds to the screen edge, so the next card peeks in to show it scrolls. */
+  /* Positioned so absolutely positioned descendants (product-form's visually-hidden live region)
+     scroll with their card instead of widening the page. */
+  .cuh-upsell__scroller {
+    position: relative;
+    min-width: 0;
+    margin-inline: calc(-1 * var(--cuh-gutter));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--cuh-gutter);
+    scrollbar-width: thin;
+    scrollbar-color: var(--cuh-border) transparent;
+  }
+
+  .cuh-upsell__scroller:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  .cuh-upsell__list {
+    display: flex;
+    gap: 12px;
+    width: max-content;
+    margin: 0;
+    padding: 2px var(--cuh-gutter) 12px;
+    list-style: none;
+  }
+
+  .cuh-upsell__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: clamp(128px, 40vw, 220px);
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--cuh-border);
+    border-radius: calc(var(--cuh-radius-media) / 2 + 10px);
+    background: var(--cuh-panel);
+    scroll-snap-align: start;
+  }
+
+  .cuh-upsell--panel .cuh-upsell__card {
+    background: var(--cuh-bg);
+  }
+
+  .cuh-upsell__media {
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: calc(var(--cuh-radius-media) / 2);
+    background: var(--cuh-placeholder-bg);
+  }
+
+  .cuh-upsell__image,
+  .cuh-upsell__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cuh-upsell__placeholder {
+    fill: var(--cuh-muted);
+    opacity: 0.5;
+  }
+
+  .cuh-upsell__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+
+  .cuh-upsell__title {
+    margin: 0;
+    font-family: var(--cuh-font-body);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-upsell__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .cuh-upsell__title a:hover {
+    color: var(--cuh-copper);
+  }
+
+  .cuh-upsell__title a:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  .cuh-upsell__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    margin: 0;
+    color: var(--cuh-text);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .cuh-upsell__price-was {
+    color: var(--cuh-muted);
+    font-size: 13px;
+  }
+
+  .cuh-upsell__form {
+    display: block;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+
+  .cuh-upsell__buy {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cuh-upsell__select {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 28px 0 12px;
+    border: 1px solid var(--cuh-border);
+    border-radius: var(--cuh-radius-pill);
+    background: var(--cuh-panel)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%239A4C27' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E")
+      no-repeat right 11px center;
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+    font-size: 16px;
+    text-overflow: ellipsis;
+    appearance: none;
+  }
+
+  .cuh-upsell__select:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  .cuh-upsell__error {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: #A3271D;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .cuh-upsell__error.hidden {
+    display: none;
+  }
+
+  .cuh-upsell__error .svg-wrapper {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  .cuh-upsell__add {
+    position: relative;
+    padding: 10px 16px;
+  }
+
+  .cuh-upsell__spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: cuh-upsell-spin 0.7s linear infinite;
+  }
+
+  .cuh-upsell__card[aria-busy='true'] .cuh-upsell__add {
+    cursor: progress;
+  }
+
+  .cuh-upsell__card[aria-busy='true'] .cuh-upsell__spinner {
+    display: inline-block;
+  }
+
+  .cuh-upsell__card[aria-busy='true'] .cuh-upsell__add-label {
+    opacity: 0.7;
+  }
+
+  @keyframes cuh-upsell-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cuh-upsell__spinner {
+      animation-duration: 2s;
+    }
+  }
+
+  /* Tablet and up: a grid, no scrolling. */
+  @container cuh-page (min-width: 750px) {
+    /* Horizon's cart page gutter from 750px up, so the heading lines up with the cart title. */
+    .cuh-upsell {
+      padding-inline: max(40px, var(--cuh-safe-inline));
+    }
+
+    .cuh-upsell__subtext {
+      font-size: 15px;
+    }
+
+    .cuh-upsell__scroller {
+      margin-inline: 0;
+      overflow: visible;
+    }
+
+    .cuh-upsell__list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      width: auto;
+      padding: 0;
+    }
+
+    .cuh-upsell__card {
+      width: auto;
+    }
+
+    .cuh-upsell__select {
+      padding-inline: 14px 36px;
+      background-position: right 14px center;
+    }
+  }
+
+  @container cuh-page (min-width: 990px) {
+    .cuh-upsell__list {
+      gap: 24px;
+    }
+
+    .cuh-upsell__card {
+      padding: 12px;
+    }
+  }
+{% endstylesheet %}

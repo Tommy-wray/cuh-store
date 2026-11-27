@@ -1,0 +1,812 @@
+{%- comment -%}
+  CuH customer stories: real customer photos, videos and quotes, entered by the merchant as blocks.
+
+  Only real content reaches customers. Block text still equal to its placeholder default is never
+  shown on the storefront, and a block with no real content (no image or video, and no real quote)
+  renders only in the theme editor. If no block has real content the section outputs nothing.
+  Keep the placeholder_* strings below in step with the block defaults in the schema.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign placeholder_quote = "Replace this with words from a real customer."
+  assign placeholder_name = 'Customer name'
+  assign placeholder_detail = 'Location or detail'
+
+  assign real_count = 0
+  for block in section.blocks
+    assign b = block.settings
+    case block.type
+      when 'photo'
+        if b.image != blank
+          assign real_count = real_count | plus: 1
+        endif
+      when 'video'
+        if b.video != blank or b.video_url != blank
+          assign real_count = real_count | plus: 1
+        endif
+      when 'quote'
+        assign quote_text = b.text | strip_html | strip
+        if quote_text != blank and quote_text != placeholder_quote
+          assign real_count = real_count | plus: 1
+        endif
+    endcase
+  endfor
+
+  case s.media_ratio
+    when 'square'
+      assign media_ratio = '1 / 1'
+    else
+      assign media_ratio = '4 / 5'
+  endcase
+
+  assign heading_id = 'CuhStoriesHeading-' | append: section.id
+  assign image_sizes = '(min-width: 990px) min(calc((100vw - 168px) / 3), 462px), (min-width: 750px) calc((100vw - 72px) / 2), calc((100vw - 40px) * 0.85)'
+  assign image_widths = '320, 400, 480, 560, 640, 800, 960'
+-%}
+{%- if real_count > 0 or request.design_mode -%}
+  <script src="{{ 'cuh-customer-stories.js' | asset_url }}" type="module"></script>
+  <div
+    class="cuh-stories cuh-stories--{{ s.background }}"
+    style="--cuh-story-ratio: {{ media_ratio }};"
+  >
+    <div class="cuh-stories__inner">
+      {%- if s.eyebrow != blank or s.heading != blank or s.intro != blank -%}
+        <div class="cuh-stories__header">
+          {%- if s.eyebrow != blank -%}
+            <p class="cuh-stories__eyebrow">{{ s.eyebrow }}</p>
+          {%- endif -%}
+          {%- if s.heading != blank -%}
+            <h2 class="cuh-stories__heading" id="{{ heading_id }}">{{ s.heading }}</h2>
+          {%- endif -%}
+          {%- if s.intro != blank -%}
+            <p class="cuh-stories__intro">{{ s.intro }}</p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <div
+          class="cuh-stories__track"
+          role="region"
+          {% if s.heading != blank %}
+            aria-labelledby="{{ heading_id }}"
+          {% else %}
+            aria-label="{{ s.eyebrow | default: section.name | escape }}"
+          {% endif %}
+          tabindex="0"
+        >
+          <ul class="cuh-stories__list" role="list">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign b = block.settings
+                assign has_media = false
+                assign is_real = false
+
+                assign quote_text = b.quote | strip
+                if block.type == 'quote'
+                  assign quote_text = b.text | strip_html | strip
+                endif
+                assign show_quote = true
+                if quote_text == blank or quote_text == placeholder_quote
+                  assign show_quote = false
+                endif
+
+                case block.type
+                  when 'photo'
+                    if b.image != blank
+                      assign has_media = true
+                    endif
+                  when 'video'
+                    if b.video != blank or b.video_url != blank
+                      assign has_media = true
+                    endif
+                endcase
+
+                if has_media
+                  assign is_real = true
+                elsif block.type == 'quote' and show_quote
+                  assign is_real = true
+                endif
+
+                assign show_name = true
+                if b.name == blank or b.name == placeholder_name
+                  assign show_name = false
+                endif
+                assign show_detail = true
+                if b.detail == blank or b.detail == placeholder_detail
+                  assign show_detail = false
+                endif
+
+                comment
+                  In the theme editor, placeholder text stays visible so the merchant can see the layout.
+                endcomment
+                if request.design_mode
+                  if quote_text != blank
+                    assign show_quote = true
+                  endif
+                  if b.name != blank
+                    assign show_name = true
+                  endif
+                  if b.detail != blank
+                    assign show_detail = true
+                  endif
+                endif
+              -%}
+              {%- if is_real or request.design_mode -%}
+                <li
+                  class="cuh-stories__item cuh-story cuh-story--{{ block.type }}{% unless is_real %} cuh-story--preview{% endunless %}"
+                  {{ block.shopify_attributes }}
+                >
+                  <figure class="cuh-story__figure">
+                    {%- case block.type -%}
+                      {%- when 'photo' -%}
+                        <div class="cuh-story__media">
+                          {%- if b.image != blank -%}
+                            {%- assign photo_alt = b.image.alt | default: '' -%}
+                            {{
+                              b.image
+                              | image_url: width: 960
+                              | image_tag:
+                                widths: image_widths,
+                                sizes: image_sizes,
+                                loading: 'lazy',
+                                class: 'cuh-story__image',
+                                alt: photo_alt
+                            }}
+                          {%- else -%}
+                            {{ 'lifestyle-1' | placeholder_svg_tag: 'cuh-story__placeholder' }}
+                          {%- endif -%}
+                        </div>
+
+                      {%- when 'video' -%}
+                        {%- liquid
+                          assign video_label = b.name
+                          if video_label == blank or video_label == placeholder_name
+                            assign video_label = s.heading | default: section.name
+                          endif
+                          assign play_label = 'blocks.load_video' | t: description: video_label
+                        -%}
+                        <div class="cuh-story__media cuh-story__media--video">
+                          {%- if b.video != blank -%}
+                            {{
+                              b.video
+                              | video_tag:
+                                image_size: '960x',
+                                controls: true,
+                                muted: true,
+                                playsinline: true,
+                                preload: 'none',
+                                class: 'cuh-story__video'
+                            }}
+                          {%- elsif b.video_url != blank -%}
+                            <cuh-story-video class="cuh-story__deferred">
+                              <button
+                                type="button"
+                                class="cuh-story__play"
+                                aria-label="{{ play_label | escape }}"
+                                ref="play"
+                              >
+                                {%- if b.poster != blank -%}
+                                  {{
+                                    b.poster
+                                    | image_url: width: 960
+                                    | image_tag:
+                                      widths: image_widths,
+                                      sizes: image_sizes,
+                                      loading: 'lazy',
+                                      class: 'cuh-story__image',
+                                      alt: ''
+                                  }}
+                                {%- endif -%}
+                                <span class="cuh-story__play-icon" aria-hidden="true"></span>
+                              </button>
+                              {%- liquid
+                                if b.video_url.type == 'youtube'
+                                  assign embed_src = 'https://www.youtube.com/embed/' | append: b.video_url.id | append: '?autoplay=1&rel=0&playsinline=1'
+                                else
+                                  assign embed_src = 'https://player.vimeo.com/video/' | append: b.video_url.id | append: '?autoplay=1&playsinline=1'
+                                endif
+                              -%}
+                              <template>
+                                <iframe
+                                  class="cuh-story__iframe"
+                                  src="{{ embed_src }}"
+                                  title="{{ video_label | escape }}"
+                                  allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                                  allowfullscreen
+                                ></iframe>
+                              </template>
+                            </cuh-story-video>
+                          {%- else -%}
+                            <div class="cuh-story__deferred">
+                              {{ 'lifestyle-2' | placeholder_svg_tag: 'cuh-story__placeholder' }}
+                              <span class="cuh-story__play-icon" aria-hidden="true"></span>
+                            </div>
+                          {%- endif -%}
+                        </div>
+
+                      {%- when 'quote' -%}
+                        <span class="cuh-story__mark" aria-hidden="true">&ldquo;</span>
+                    {%- endcase -%}
+
+                    {%- if show_quote -%}
+                      {%- if block.type == 'quote' -%}
+                        <blockquote class="cuh-story__quote cuh-story__quote--story">{{ b.text }}</blockquote>
+                      {%- elsif block.type == 'photo' and b.as_quote == false -%}
+                        <p class="cuh-story__caption">{{ b.quote | newline_to_br }}</p>
+                      {%- else -%}
+                        <blockquote class="cuh-story__quote">
+                          <p>{{ b.quote | newline_to_br }}</p>
+                        </blockquote>
+                      {%- endif -%}
+                    {%- endif -%}
+
+                    {%- if show_name or show_detail -%}
+                      <figcaption class="cuh-story__by">
+                        {%- if block.type == 'quote' -%}
+                          {%- if b.avatar != blank -%}
+                            {{
+                              b.avatar
+                              | image_url: width: 144
+                              | image_tag:
+                                widths: '48, 96, 144',
+                                sizes: '48px',
+                                loading: 'lazy',
+                                class: 'cuh-story__avatar',
+                                alt: ''
+                            }}
+                          {%- endif -%}
+                        {%- endif -%}
+                        <span class="cuh-story__who">
+                          {%- if show_name -%}
+                            <span class="cuh-story__name">{{ b.name }}</span>
+                          {%- endif -%}
+                          {%- if show_detail -%}
+                            <span class="cuh-story__detail">{{ b.detail }}</span>
+                          {%- endif -%}
+                        </span>
+                      </figcaption>
+                    {%- endif -%}
+                  </figure>
+
+                  {%- unless is_real -%}
+                    {%- if s.editor_note != blank -%}
+                      <p class="cuh-story__note">{{ s.editor_note }}</p>
+                    {%- endif -%}
+                  {%- endunless -%}
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .cuh-stories {
+    padding: clamp(56px, 7vw, 88px) var(--cuh-gutter);
+    background: var(--cuh-bg);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+  }
+
+  .cuh-stories--panel {
+    background: var(--cuh-panel);
+    border-block: 1px solid var(--cuh-border);
+  }
+
+  .cuh-stories__inner {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 4vw, 48px);
+    max-width: var(--cuh-page-content-width, 1440px);
+    margin: 0 auto;
+  }
+
+  .cuh-stories__header {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 640px;
+  }
+
+  .cuh-stories__header > * {
+    margin: 0;
+  }
+
+  .cuh-stories__eyebrow {
+    color: var(--cuh-copper);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .cuh-stories__heading {
+    font-family: var(--cuh-font-heading);
+    font-weight: 400;
+    font-size: clamp(30px, 4vw + 12px, 48px);
+    line-height: 1.05;
+    letter-spacing: normal;
+    text-transform: none;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-stories__intro {
+    color: var(--cuh-muted);
+    font-size: clamp(16px, 0.4vw + 14px, 17px);
+    line-height: 1.6;
+  }
+
+  /* Mobile: a swipeable scroll-snap row. The track bleeds into the gutters so cards scroll
+     edge to edge, while scroll-padding keeps each snapped card aligned with the gutter. */
+  .cuh-stories__track {
+    margin-inline: calc(-1 * var(--cuh-gutter));
+    padding: 4px var(--cuh-gutter) 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--cuh-gutter);
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cuh-stories__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cuh-stories__track:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  .cuh-stories__list {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cuh-stories__item {
+    flex: 0 0 85%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .cuh-story__figure {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    margin: 0;
+  }
+
+  .cuh-story--quote .cuh-story__figure {
+    gap: 12px;
+    padding: clamp(24px, 3vw, 32px);
+    border: 1px solid var(--cuh-border);
+    border-radius: var(--cuh-radius-media);
+    background: var(--cuh-panel);
+  }
+
+  .cuh-stories--panel .cuh-story--quote .cuh-story__figure {
+    background: var(--cuh-bg);
+  }
+
+  .cuh-story__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--cuh-story-ratio, 4 / 5);
+    border-radius: var(--cuh-radius-media);
+    background: var(--cuh-placeholder-bg);
+  }
+
+  .cuh-story__image,
+  .cuh-story__video,
+  .cuh-story__iframe,
+  .cuh-story__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cuh-story__video {
+    background: var(--cuh-text);
+  }
+
+  .cuh-story__iframe {
+    border: 0;
+  }
+
+  .cuh-story__placeholder {
+    fill: var(--cuh-muted);
+    opacity: 0.5;
+  }
+
+  .cuh-story__deferred {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cuh-story__play {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: var(--cuh-text);
+    cursor: pointer;
+  }
+
+  .cuh-story__play:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: -4px;
+  }
+
+  .cuh-story__play-icon {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--cuh-copper);
+    box-shadow: 0 6px 20px rgb(42 29 22 / 0.25);
+    transform: translate(-50%, -50%);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+
+  /* CSS triangle so the icon needs no extra markup. */
+  .cuh-story__play-icon::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 54%;
+    border-block: 11px solid transparent;
+    border-inline-start: 18px solid #FFF6EC;
+    transform: translate(-50%, -50%);
+  }
+
+  .cuh-story__play:hover .cuh-story__play-icon {
+    background: var(--cuh-text);
+  }
+
+  .cuh-story__mark {
+    display: block;
+    height: 0.55em;
+    color: var(--cuh-copper);
+    font-family: var(--cuh-font-heading);
+    font-size: clamp(64px, 6vw + 36px, 88px);
+    line-height: 1;
+  }
+
+  .cuh-story__quote,
+  .cuh-story__caption {
+    margin: 0;
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+    font-size: clamp(16px, 0.3vw + 15px, 18px);
+    line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-story__quote > * {
+    margin: 0;
+  }
+
+  .cuh-story__quote > * + * {
+    margin-top: 0.75em;
+  }
+
+  .cuh-story__caption {
+    color: var(--cuh-muted);
+    font-size: 15px;
+  }
+
+  .cuh-story--photo .cuh-story__quote,
+  .cuh-story--video .cuh-story__quote {
+    padding-inline: 4px;
+  }
+
+  .cuh-story__by {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    margin-top: auto;
+  }
+
+  .cuh-story--photo .cuh-story__by,
+  .cuh-story--video .cuh-story__by {
+    margin-top: 0;
+    padding-inline: 4px;
+  }
+
+  .cuh-story__avatar {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .cuh-story__who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .cuh-story__name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-story__detail {
+    color: var(--cuh-muted);
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+  }
+
+  /* Theme editor only: marks example cards that customers won't see. */
+  .cuh-story__note {
+    margin: 10px 4px 0;
+    color: var(--cuh-muted);
+    font-size: 12px;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .cuh-story--preview .cuh-story__figure {
+    opacity: 0.85;
+  }
+
+  /* Tablet and up: a masonry-style column layout instead of the carousel. */
+  @container cuh-page (min-width: 750px) {
+    .cuh-stories {
+      padding-inline: var(--cuh-gutter-tablet);
+    }
+
+    .cuh-stories__track {
+      margin-inline: 0;
+      padding: 0;
+      overflow: visible;
+      scroll-snap-type: none;
+    }
+
+    .cuh-stories__list {
+      display: block;
+      columns: 2;
+      column-gap: 24px;
+    }
+
+    .cuh-stories__item {
+      break-inside: avoid;
+      margin-bottom: 24px;
+    }
+
+    .cuh-stories__item:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  @container cuh-page (min-width: 990px) {
+    .cuh-stories {
+      padding-inline: var(--cuh-gutter-desktop);
+    }
+
+    .cuh-stories__list {
+      columns: 3;
+      column-gap: 28px;
+    }
+
+    .cuh-stories__item {
+      margin-bottom: 28px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cuh-stories__track {
+      scroll-behavior: auto;
+    }
+
+    .cuh-story__play-icon {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CuH customer stories",
+  "tag": "section",
+  "class": "cuh-stories-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Only add real customer photos, videos and words, with their permission. Cards that still have placeholder text and no photo or video are shown here in the editor only; customers never see them. If no card has real content, the section is hidden."
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Customer stories"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "From our customers."
+    },
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "Intro"
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "Photo and video shape",
+      "options": [
+        { "value": "portrait", "label": "Portrait (4:5)" },
+        { "value": "square", "label": "Square (1:1)" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "options": [
+        { "value": "cream", "label": "Cream" },
+        { "value": "panel", "label": "Light panel" }
+      ],
+      "default": "cream"
+    },
+    {
+      "type": "text",
+      "id": "editor_note",
+      "label": "Editor note on placeholder cards",
+      "info": "Shown only in the theme editor, under cards that customers won't see yet.",
+      "default": "Example card: hidden from customers until you add real content."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Photo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Customer photo",
+          "info": "The card appears to customers once a photo is added. Add alt text to the image in Files."
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote or caption",
+          "default": "Replace this with words from a real customer."
+        },
+        {
+          "type": "checkbox",
+          "id": "as_quote",
+          "label": "Show as the customer's quote",
+          "info": "Turn off for a caption written by you rather than the customer.",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Customer name",
+          "default": "Customer name"
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "Location or detail",
+          "info": "For example \"Bristol\" or \"Owner since 2025\".",
+          "default": "Location or detail"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Uploaded video",
+          "info": "Plays muted with controls and never autoplays. Used instead of the YouTube or Vimeo link if both are set."
+        },
+        {
+          "type": "video_url",
+          "id": "video_url",
+          "label": "Or a YouTube or Vimeo link",
+          "accept": ["youtube", "vimeo"],
+          "info": "The player loads only when the customer presses play."
+        },
+        {
+          "type": "image_picker",
+          "id": "poster",
+          "label": "Cover image for the link",
+          "info": "Shown until the customer presses play. Without one, the card shows a plain dark panel with a play button."
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "Replace this with words from a real customer."
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Customer name",
+          "default": "Customer name"
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "Location or detail",
+          "default": "Location or detail"
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "name": "Quote / story",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Story or quote",
+          "info": "The card appears to customers once this is replaced with real words.",
+          "default": "<p>Replace this with words from a real customer.</p>"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Customer name",
+          "default": "Customer name"
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "Location or detail",
+          "default": "Location or detail"
+        },
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Small photo (optional)"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "CuH customer stories",
+      "blocks": [
+        { "type": "photo" },
+        { "type": "quote" },
+        { "type": "video" }
+      ]
+    }
+  ]
+}
+{% endschema %}

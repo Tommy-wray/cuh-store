@@ -1,0 +1,275 @@
+{%- liquid
+  assign s = section.settings
+-%}
+<div class="cuh-features cuh-features--{{ s.background }}">
+  <div class="cuh-features__inner">
+    {%- if s.eyebrow != blank or s.heading != blank -%}
+      <div class="cuh-features__header">
+        {%- if s.eyebrow != blank -%}
+          <p class="cuh-features__eyebrow">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="cuh-features__heading">{{ s.heading }}</h2>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="cuh-features__list" role="list" style="--cuh-feature-columns: {{ s.columns }};">
+        {%- for block in section.blocks -%}
+          <li class="cuh-features__item" {{ block.shopify_attributes }}>
+            {%- if block.settings.icon != 'none' -%}
+              <span class="cuh-features__icon">{%- render 'cuh-icon', icon: block.settings.icon, size: 26 -%}</span>
+            {%- endif -%}
+            {%- if block.settings.title != blank -%}
+              <h3 class="cuh-features__title">{{ block.settings.title }}</h3>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <p class="cuh-features__text">{{ block.settings.text }}</p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .cuh-features {
+    padding: clamp(56px, 7vw, 80px) var(--cuh-gutter);
+    background: var(--cuh-bg);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+  }
+
+  .cuh-features--panel {
+    background: var(--cuh-panel);
+    border-block: 1px solid var(--cuh-border);
+  }
+
+  .cuh-features__inner {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(36px, 4vw, 48px);
+    max-width: var(--cuh-page-content-width, 1440px);
+    margin: 0 auto;
+  }
+
+  .cuh-features__header {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 640px;
+  }
+
+  .cuh-features__header > * {
+    margin: 0;
+  }
+
+  .cuh-features__eyebrow {
+    color: var(--cuh-copper);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .cuh-features__heading {
+    font-family: var(--cuh-font-heading);
+    font-weight: 400;
+    font-size: clamp(30px, 4vw + 12px, 48px);
+    line-height: 1.05;
+    letter-spacing: normal;
+    text-transform: none;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-features__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Mobile: icon beside title and text. */
+  .cuh-features__item {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 4px;
+    align-content: start;
+  }
+
+  .cuh-features__icon {
+    grid-row: span 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--cuh-border);
+    border-radius: 50%;
+    background: var(--cuh-panel);
+    color: var(--cuh-copper);
+  }
+
+  .cuh-features--panel .cuh-features__icon {
+    background: var(--cuh-bg);
+  }
+
+  .cuh-features__title {
+    margin: 0;
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-heading);
+    font-weight: 400;
+    font-size: clamp(20px, 1vw + 14px, 22px);
+    line-height: 1.15;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  /* Phones: 16px body copy; 15px from 750px. */
+  .cuh-features__text {
+    margin: 0;
+    color: var(--cuh-muted);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  @container cuh-page (min-width: 750px) {
+    .cuh-features__text {
+      font-size: 15px;
+    }
+
+    .cuh-features {
+      padding-inline: var(--cuh-gutter-tablet);
+    }
+
+    .cuh-features__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px 32px;
+    }
+
+    /* Tablet and up: icon stacked above title and text. */
+    .cuh-features__item {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cuh-features__icon {
+      width: 56px;
+      height: 56px;
+    }
+
+    .cuh-features__title {
+      margin-top: 6px;
+    }
+  }
+
+  @container cuh-page (min-width: 990px) {
+    .cuh-features {
+      padding-inline: var(--cuh-gutter-desktop);
+    }
+
+    .cuh-features__list {
+      grid-template-columns: repeat(var(--cuh-feature-columns, 4), minmax(0, 1fr));
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CuH features",
+  "tag": "section",
+  "class": "cuh-features-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Why our bottles"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Made the slow way, built to last."
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "options": [
+        { "value": "cream", "label": "Cream" },
+        { "value": "panel", "label": "Light panel" }
+      ],
+      "default": "panel"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "hand", "label": "Handcrafted" },
+            { "value": "droplet", "label": "Water" },
+            { "value": "leaf", "label": "Plastic-free" },
+            { "value": "shield", "label": "Guarantee" },
+            { "value": "sparkle", "label": "Care" },
+            { "value": "truck", "label": "Delivery" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "check", "label": "Check" },
+            { "value": "none", "label": "None" }
+          ],
+          "default": "hand"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Handcrafted"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Each bottle is shaped and finished by hand, so no two are exactly alike."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "CuH features",
+      "blocks": [
+        { "type": "feature", "settings": { "icon": "hand", "title": "Handcrafted", "text": "Each bottle is shaped and finished by hand, so no two are exactly alike." } },
+        { "type": "feature", "settings": { "icon": "droplet", "title": "99.9% pure copper", "text": "Copper inside and out, with no lining or coating between the metal and your water." } },
+        { "type": "feature", "settings": { "icon": "leaf", "title": "Zero plastic", "text": "No plastic parts and no plastic lining. One bottle to replace the single-use ones." } },
+        { "type": "feature", "settings": { "icon": "shield", "title": "Made to last", "text": "Solid copper deepens into a warm patina and, with simple care, keeps going for years." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

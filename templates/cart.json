@@ -246,10 +246,25 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "cuh_cart_upsell": {
+      "type": "cuh-cart-upsell",
+      "settings": {
+        "heading": "Goes well with",
+        "subtext": "",
+        "products": [],
+        "use_recommendations": true,
+        "max_products": 4,
+        "background": "panel",
+        "add_label": "Add",
+        "sold_out_label": "Sold out",
+        "added_message": "[product] added to your bag"
+      }
     }
   },
   "order": [
     "cart-section",
+    "cuh_cart_upsell",
     "product_list_NNFgcy"
   ]
 }

@@ -1,0 +1,123 @@
+{% doc %}
+  CuH: always-visible policy links for the footer utilities bar (sections/footer-utilities.liquid).
+  Replaces Horizon's "Terms and policies" popover so the privacy policy is one tap away and nothing
+  depends on hover. Shows each policy that has content in Settings → Policies, privacy policy first.
+  Policy titles come from Shopify, so no copy is hardcoded here.
+{% enddoc %}
+
+{%- capture links -%}
+  {%- if block.settings.show_privacy and shop.privacy_policy != blank -%}
+    <li><a href="{{ shop.privacy_policy.url }}" class="cuh-policy-links__link">{{ shop.privacy_policy.title | escape }}</a></li>
+  {%- endif -%}
+  {%- if block.settings.show_terms and shop.terms_of_service != blank -%}
+    <li><a href="{{ shop.terms_of_service.url }}" class="cuh-policy-links__link">{{ shop.terms_of_service.title | escape }}</a></li>
+  {%- endif -%}
+  {%- if block.settings.show_refund and shop.refund_policy != blank -%}
+    <li><a href="{{ shop.refund_policy.url }}" class="cuh-policy-links__link">{{ shop.refund_policy.title | escape }}</a></li>
+  {%- endif -%}
+  {%- if block.settings.show_shipping and shop.shipping_policy != blank -%}
+    <li><a href="{{ shop.shipping_policy.url }}" class="cuh-policy-links__link">{{ shop.shipping_policy.title | escape }}</a></li>
+  {%- endif -%}
+  {%- if block.settings.show_contact and shop.contact_information != blank -%}
+    <li><a href="{{ shop.contact_information.url }}" class="cuh-policy-links__link">{{ shop.contact_information.title | escape }}</a></li>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if links != blank -%}
+  <nav class="cuh-policy-links" aria-label="{{ 'content.terms_and_policies' | t }}" {{ block.shopify_attributes }}>
+    <ul class="cuh-policy-links__list list-unstyled">{{ links }}</ul>
+  </nav>
+{%- endif -%}
+
+{% stylesheet %}
+  /* Mobile first: centred, wrapping row of 44px-tall links, 8px apart. */
+  .cuh-policy-links__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 8px;
+    row-gap: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cuh-policy-links__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: var(--color-utilities, var(--color-foreground-muted));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cuh-policy-links__link:hover {
+    color: var(--cuh-copper, currentColor);
+  }
+
+  .cuh-policy-links__link:focus-visible {
+    outline: 2px solid var(--cuh-copper, currentColor);
+    outline-offset: 2px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .cuh-policy-links__list {
+      column-gap: 16px;
+    }
+
+    .cuh-policy-links__link {
+      min-height: 0;
+      padding-inline: 0;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Policy links",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Links appear for policies that have content in Settings → Policies."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_privacy",
+      "label": "Privacy policy",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_terms",
+      "label": "Terms of service",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_refund",
+      "label": "Refund policy",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shipping",
+      "label": "Shipping policy",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_contact",
+      "label": "Contact information",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Policy links"
+    }
+  ]
+}
+{% endschema %}

@@ -35,11 +35,34 @@
 
     --cuh-radius-pill: 999px;
     --cuh-radius-media: 32px;
+
+    /* Side gutters. The page uses viewport-fit=cover, so every gutter grows to clear the notch /
+       rounded corners in landscape. Like Horizon's --page-margin, the larger of the two side insets
+       is used on both sides so content stays centred and lines up with Horizon sections.
+       --cuh-gutter: phones (below 750px). --cuh-gutter-tablet / --cuh-gutter-desktop: the 750px and
+       990px layouts. --cuh-page-content-width: Horizon's page width setting (body.page-width-*),
+       so CuH content columns cap where Horizon's do. */
+    --cuh-safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --cuh-gutter: max(20px, var(--cuh-safe-inline));
+    --cuh-gutter-tablet: max(24px, var(--cuh-safe-inline));
+    --cuh-gutter-desktop: max(56px, var(--cuh-safe-inline));
+    --cuh-safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  body {
+    --cuh-page-content-width: var(--page-content-width, 1440px);
   }
 
   body {
     background: var(--cuh-bg);
     color: var(--cuh-text);
     font-family: var(--cuh-font-body);
+  }
+
+  /* CuH sections lay out by the page's width, not the viewport's: from 990px Horizon's drawers
+     squeeze .page-wrapper (a 1024px window leaves ~544px), so their tablet/desktop breakpoints are
+     `@container cuh-page (min-width: 750px | 990px)`. Without a drawer open this equals the viewport. */
+  .page-wrapper {
+    container: cuh-page / inline-size;
   }
 {% endstyle %}
