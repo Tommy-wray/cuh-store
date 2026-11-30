@@ -238,6 +238,10 @@
 
         <h1 class="cuh-product__title">{{ p.title | default: s.placeholder_title }}</h1>
 
+        {%- if s.subtitle != blank -%}
+          <p class="cuh-product__subtitle">{{ s.subtitle }}</p>
+        {%- endif -%}
+
         <div class="cuh-product__price" data-cuh-sync="price">
           {%- if p != blank -%}
             {%- if on_sale -%}
@@ -799,6 +803,17 @@
     letter-spacing: normal;
     text-transform: none;
     text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  /* Sits tight under the title; negative margin offsets the info column's flex gap. */
+  .cuh-product__subtitle {
+    margin: -6px 0 0;
+    color: var(--cuh-muted);
+    font-family: var(--cuh-font-body);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.4;
     overflow-wrap: break-word;
   }
 
@@ -1638,6 +1653,12 @@
       "label": "Title shown when no product is available",
       "info": "Only used in the theme editor before the store has products.",
       "default": "Your copper bottle"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "info": "Short line shown under the product title."
     },
     {
       "type": "checkbox",

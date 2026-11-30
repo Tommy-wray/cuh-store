@@ -1,8 +1,13 @@
 {%- liquid
   assign s = section.settings
+  assign cuh_faq_hidden = false
+  if s.hide_on_product and template.name == 'product'
+    assign cuh_faq_hidden = true
+  endif
 -%}
+{%- unless cuh_faq_hidden -%}
 {%- render 'cuh-accordion-styles' -%}
-<div class="cuh-faq">
+<div class="cuh-faq" id="faq">
   <div class="cuh-faq__inner">
     <div class="cuh-faq__header">
       {%- if s.eyebrow != blank -%}
@@ -31,6 +36,7 @@
     {%- endif -%}
   </div>
 </div>
+{%- endunless -%}
 
 {% stylesheet %}
   .cuh-faq {
@@ -123,8 +129,15 @@
   "name": "CuH FAQ",
   "tag": "section",
   "class": "cuh-faq-section",
-  "disabled_on": { "groups": ["header", "footer"] },
+  "disabled_on": { "groups": ["header"] },
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "hide_on_product",
+      "label": "Hide on product pages",
+      "info": "Use when this FAQ sits in the footer, so product pages that already have an FAQ don't show it twice.",
+      "default": false
+    },
     {
       "type": "text",
       "id": "eyebrow",

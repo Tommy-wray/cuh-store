@@ -101,6 +101,7 @@
         "eyebrow_source": "custom",
         "eyebrow": "Handcrafted · 99.9% copper",
         "placeholder_title": "Your copper bottle",
+        "subtitle": "99.9% Copper Water Bottle 1000ml",
         "show_rating": true,
         "rating_count_label": "reviews",
         "sale_badge": "Save [percent]%",
@@ -156,6 +157,10 @@
         "intro": "",
         "media_ratio": "portrait",
         "background": "cream",
+        "show_judgeme": true,
+        "judgeme_min_rating": 4,
+        "judgeme_max": 3,
+        "judgeme_verified_label": "Verified buyer",
         "editor_note": "Example card: hidden from customers until you add real content."
       }
     },

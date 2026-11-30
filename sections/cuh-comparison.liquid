@@ -1,0 +1,365 @@
+{%- liquid
+  assign s = section.settings
+-%}
+<div class="cuh-compare" id="why-copper">
+  <div class="cuh-compare__inner">
+    {%- if s.eyebrow != blank or s.heading != blank or s.intro != blank -%}
+      <div class="cuh-compare__header">
+        {%- if s.eyebrow != blank -%}
+          <p class="cuh-compare__eyebrow">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="cuh-compare__heading">{{ s.heading }}</h2>
+        {%- endif -%}
+        {%- if s.intro != blank -%}
+          <div class="cuh-compare__intro">{{ s.intro }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="cuh-compare__cards">
+      {%- comment -%} Normal bottle {%- endcomment -%}
+      <div class="cuh-compare__card cuh-compare__card--normal">
+        <div class="cuh-compare__media">
+          {%- if s.normal_image != blank -%}
+            {{
+              s.normal_image
+              | image_url: width: 1200
+              | image_tag:
+                loading: 'lazy',
+                widths: '400, 600, 800, 1000, 1200',
+                sizes: '(min-width: 750px) 50vw, 100vw',
+                class: 'cuh-compare__image',
+                alt: s.normal_image.alt
+            }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'cuh-compare__placeholder' }}
+          {%- endif -%}
+        </div>
+        <div class="cuh-compare__body">
+          <h3 class="cuh-compare__label">{{ s.normal_label }}</h3>
+          {%- if section.blocks.size > 0 -%}
+            <ul class="cuh-compare__list" role="list">
+              {%- for block in section.blocks -%}
+                {%- if block.settings.normal != blank -%}
+                  <li class="cuh-compare__point" {{ block.shopify_attributes }}>
+                    {%- render 'cuh-icon', icon: 'cross', size: 22, class: 'cuh-compare__icon' -%}
+                    <span>{{ block.settings.normal }}</span>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} CuH bottle {%- endcomment -%}
+      <div class="cuh-compare__card cuh-compare__card--cuh">
+        <div class="cuh-compare__media">
+          {%- if s.cuh_image != blank -%}
+            {{
+              s.cuh_image
+              | image_url: width: 1200
+              | image_tag:
+                loading: 'lazy',
+                widths: '400, 600, 800, 1000, 1200',
+                sizes: '(min-width: 750px) 50vw, 100vw',
+                class: 'cuh-compare__image',
+                alt: s.cuh_image.alt
+            }}
+          {%- else -%}
+            {{ 'product-2' | placeholder_svg_tag: 'cuh-compare__placeholder' }}
+          {%- endif -%}
+        </div>
+        <div class="cuh-compare__body">
+          <h3 class="cuh-compare__label">{{ s.cuh_label }}</h3>
+          {%- if section.blocks.size > 0 -%}
+            <ul class="cuh-compare__list" role="list">
+              {%- for block in section.blocks -%}
+                {%- if block.settings.cuh != blank -%}
+                  <li class="cuh-compare__point">
+                    {%- render 'cuh-icon', icon: 'check', size: 22, class: 'cuh-compare__icon' -%}
+                    <span>{{ block.settings.cuh }}</span>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    {%- if s.button_label != blank -%}
+      <div class="cuh-compare__actions">
+        <a class="cuh-compare__button" href="{{ s.button_link | default: routes.all_products_collection_url }}">
+          {{- s.button_label -}}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .cuh-compare {
+    padding: clamp(56px, 8vw, 96px) var(--cuh-gutter);
+    background: var(--cuh-bg);
+    color: var(--cuh-text);
+    font-family: var(--cuh-font-body);
+    scroll-margin-top: 80px;
+  }
+
+  .cuh-compare__inner {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(32px, 4vw, 48px);
+    max-width: var(--cuh-page-content-width, 1440px);
+    margin: 0 auto;
+  }
+
+  .cuh-compare__header {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 640px;
+  }
+
+  .cuh-compare__header > * {
+    margin: 0;
+  }
+
+  .cuh-compare__eyebrow {
+    color: var(--cuh-copper);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .cuh-compare__heading {
+    font-family: var(--cuh-font-heading);
+    font-weight: 400;
+    font-size: clamp(30px, 4vw + 12px, 48px);
+    line-height: 1.05;
+    letter-spacing: normal;
+    text-transform: none;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-compare__intro {
+    color: var(--cuh-muted);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .cuh-compare__intro > * {
+    margin: 0;
+  }
+
+  /* Mobile: cards stack, normal first then CuH. */
+  .cuh-compare__cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .cuh-compare__card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 24px;
+    border: 1px solid var(--cuh-border);
+  }
+
+  .cuh-compare__card--normal {
+    background: transparent;
+  }
+
+  .cuh-compare__card--cuh {
+    background: var(--cuh-panel);
+    border: 2px solid var(--cuh-copper);
+  }
+
+  .cuh-compare__media {
+    aspect-ratio: 4 / 3;
+    background: var(--cuh-placeholder-bg);
+  }
+
+  .cuh-compare__image,
+  .cuh-compare__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cuh-compare__card--normal .cuh-compare__image {
+    filter: saturate(0.6);
+  }
+
+  .cuh-compare__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 20px 28px;
+  }
+
+  .cuh-compare__label {
+    margin: 0;
+    font-family: var(--cuh-font-heading);
+    font-weight: 400;
+    font-size: clamp(22px, 1.5vw + 16px, 28px);
+    line-height: 1.15;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .cuh-compare__card--normal .cuh-compare__label {
+    color: var(--cuh-muted);
+  }
+
+  .cuh-compare__card--cuh .cuh-compare__label {
+    color: var(--cuh-copper);
+  }
+
+  .cuh-compare__list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cuh-compare__point {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  .cuh-compare__point > span {
+    min-width: 0;
+  }
+
+  .cuh-compare__icon {
+    flex: none;
+    margin-top: 1px;
+  }
+
+  .cuh-compare__card--normal .cuh-compare__point {
+    color: var(--cuh-muted);
+  }
+
+  .cuh-compare__card--cuh .cuh-compare__icon {
+    color: var(--cuh-copper);
+  }
+
+  .cuh-compare__actions {
+    display: flex;
+    justify-content: center;
+  }
+
+  .cuh-compare__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 28px;
+    border-radius: var(--cuh-radius-pill);
+    background: var(--cuh-copper);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cuh-compare__button:hover {
+    background: var(--cuh-text);
+  }
+
+  .cuh-compare__button:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 3px;
+  }
+
+  @container cuh-page (min-width: 750px) {
+    .cuh-compare {
+      padding-inline: var(--cuh-gutter-tablet);
+    }
+
+    .cuh-compare__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .cuh-compare__body {
+      padding: 28px 28px 32px;
+    }
+  }
+
+  @container cuh-page (min-width: 990px) {
+    .cuh-compare {
+      padding-inline: var(--cuh-gutter-desktop);
+    }
+
+    .cuh-compare__header {
+      align-self: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .cuh-compare__cards {
+      gap: 32px;
+    }
+
+    .cuh-compare__body {
+      padding: 36px 40px 40px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CuH comparison",
+  "tag": "section",
+  "class": "cuh-comparison-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Side by side" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Not all bottles are equal." },
+    { "type": "richtext", "id": "intro", "label": "Intro" },
+    { "type": "header", "content": "Normal bottle" },
+    { "type": "text", "id": "normal_label", "label": "Label", "default": "A normal bottle" },
+    { "type": "image_picker", "id": "normal_image", "label": "Image" },
+    { "type": "header", "content": "CuH bottle" },
+    { "type": "text", "id": "cuh_label", "label": "Label", "default": "A CuH bottle" },
+    { "type": "image_picker", "id": "cuh_image", "label": "Image" },
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "button_label", "label": "Label", "default": "Shop bottles" },
+    { "type": "url", "id": "button_link", "label": "Link" }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Comparison point",
+      "settings": [
+        { "type": "text", "id": "normal", "label": "Normal bottle", "default": "Plastic, or lined with a coating inside" },
+        { "type": "text", "id": "cuh", "label": "CuH bottle", "default": "99.9% pure copper, inside and out" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "CuH comparison",
+      "blocks": [
+        { "type": "point" }
+      ]
+    }
+  ]
+}
+{% endschema %}

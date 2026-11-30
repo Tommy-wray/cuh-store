@@ -23,7 +23,7 @@
       "settings": {
         "menu": "main-menu",
         "logo_size": 22,
-        "search_label": "Search",
+        "search_label": "",
         "account_label": "Account",
         "bag_label": "Bag"
       }

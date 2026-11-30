@@ -32,6 +32,27 @@
     endcase
   endfor
 
+  comment
+    Judge.me reviews: read from the product's judgeme.review_widget_data metafield, which the
+    Judge.me app keeps in sync (its first page of reviews, newest first). Only reviews at or above
+    the minimum rating with written text are shown, up to the set maximum.
+  endcomment
+  assign jdgm_reviews = ''
+  assign jdgm_count = 0
+  if s.show_judgeme and product != blank
+    assign jdgm_reviews = product.metafields.judgeme.review_widget_data.value.reviews
+    for review in jdgm_reviews
+      if jdgm_count >= s.judgeme_max
+        break
+      endif
+      assign review_body = review.body | strip
+      if review.rating >= s.judgeme_min_rating and review_body != blank
+        assign jdgm_count = jdgm_count | plus: 1
+      endif
+    endfor
+  endif
+  assign real_count = real_count | plus: jdgm_count
+
   case s.media_ratio
     when 'square'
       assign media_ratio = '1 / 1'
@@ -64,7 +85,7 @@
         </div>
       {%- endif -%}
 
-      {%- if section.blocks.size > 0 -%}
+      {%- if section.blocks.size > 0 or jdgm_count > 0 -%}
         <div
           class="cuh-stories__track"
           role="region"
@@ -76,6 +97,42 @@
           tabindex="0"
         >
           <ul class="cuh-stories__list" role="list">
+            {%- if jdgm_count > 0 -%}
+              {%- assign jdgm_shown = 0 -%}
+              {%- for review in jdgm_reviews -%}
+                {%- if jdgm_shown >= jdgm_count -%}{%- break -%}{%- endif -%}
+                {%- assign review_body = review.body | strip -%}
+                {%- if review.rating < s.judgeme_min_rating or review_body == blank -%}{%- continue -%}{%- endif -%}
+                {%- assign jdgm_shown = jdgm_shown | plus: 1 -%}
+                {%- assign review_percent = review.rating | times: 20 -%}
+                <li class="cuh-stories__item cuh-story cuh-story--quote cuh-story--review">
+                  <figure class="cuh-story__figure">
+                    <span
+                      class="cuh-story__stars"
+                      role="img"
+                      aria-label="{{ 'accessibility.rating' | t: rating: review.rating }}"
+                      style="--cuh-rating: {{ review_percent }}%;"
+                    ></span>
+                    {%- if review.title != blank -%}
+                      <p class="cuh-story__review-title">{{ review.title | escape }}</p>
+                    {%- endif -%}
+                    <blockquote class="cuh-story__quote">
+                      <p>{{ review_body | escape | newline_to_br }}</p>
+                    </blockquote>
+                    <figcaption class="cuh-story__by">
+                      <span class="cuh-story__who">
+                        {%- unless review.is_anonymous_reviewer or review.reviewer_name == blank -%}
+                          <span class="cuh-story__name">{{ review.reviewer_name | escape }}</span>
+                        {%- endunless -%}
+                        {%- if review.verified_buyer -%}
+                          <span class="cuh-story__detail">{{ s.judgeme_verified_label }}</span>
+                        {%- endif -%}
+                      </span>
+                    </figcaption>
+                  </figure>
+                </li>
+              {%- endfor -%}
+            {%- endif -%}
             {%- for block in section.blocks -%}
               {%- liquid
                 assign b = block.settings
@@ -560,6 +617,35 @@
     overflow-wrap: break-word;
   }
 
+  /* Judge.me review cards: star row above the quote. */
+  .cuh-story__stars {
+    --cuh-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'/%3E%3C/svg%3E");
+
+    position: relative;
+    display: block;
+    flex: none;
+    width: 90px;
+    height: 18px;
+    background: var(--cuh-border);
+    mask: var(--cuh-star) left center / 18px 18px repeat-x;
+  }
+
+  .cuh-story__stars::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--cuh-rating, 0%);
+    background: var(--cuh-copper);
+  }
+
+  .cuh-story__review-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+  }
+
   /* Theme editor only: marks example cards that customers won't see. */
   .cuh-story__note {
     margin: 10px 4px 0;
@@ -675,6 +761,44 @@
         { "value": "panel", "label": "Light panel" }
       ],
       "default": "cream"
+    },
+    {
+      "type": "header",
+      "content": "Judge.me reviews"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_judgeme",
+      "label": "Show Judge.me reviews",
+      "info": "On product pages, adds the product's Judge.me reviews as quote cards before the cards below. Uses the latest reviews Judge.me syncs to the product.",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "judgeme_min_rating",
+      "label": "Minimum star rating",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "visible_if": "{{ section.settings.show_judgeme }}"
+    },
+    {
+      "type": "range",
+      "id": "judgeme_max",
+      "label": "Maximum reviews shown",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 3,
+      "visible_if": "{{ section.settings.show_judgeme }}"
+    },
+    {
+      "type": "text",
+      "id": "judgeme_verified_label",
+      "label": "Verified buyer label",
+      "default": "Verified buyer",
+      "visible_if": "{{ section.settings.show_judgeme }}"
     },
     {
       "type": "text",

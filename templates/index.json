@@ -52,9 +52,120 @@
         "card_detail": "1 litre",
         "card_price_prefix": "from"
       }
+    },
+    "cuh_benefit_strip": {
+      "type": "cuh-benefit-strip",
+      "blocks": {
+        "benefit_hand": {
+          "type": "benefit",
+          "settings": {
+            "icon": "hand",
+            "label": "Handcrafted"
+          }
+        },
+        "benefit_copper": {
+          "type": "benefit",
+          "settings": {
+            "icon": "droplet",
+            "label": "99.9% pure copper"
+          }
+        },
+        "benefit_plastic": {
+          "type": "benefit",
+          "settings": {
+            "icon": "leaf",
+            "label": "Zero plastic"
+          }
+        },
+        "benefit_last": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "label": "Made to last"
+          }
+        }
+      },
+      "block_order": [
+        "benefit_hand",
+        "benefit_copper",
+        "benefit_plastic",
+        "benefit_last"
+      ],
+      "settings": {
+        "heading": "",
+        "background": "panel",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "cuh_comparison": {
+      "type": "cuh-comparison",
+      "blocks": {
+        "point_material": {
+          "type": "point",
+          "settings": {
+            "normal": "Plastic, or metal with a plastic or coated lining",
+            "cuh": "99.9% pure copper, inside and out"
+          }
+        },
+        "point_contact": {
+          "type": "point",
+          "settings": {
+            "normal": "Your water sits against plastic or a coating",
+            "cuh": "Your water only ever touches copper"
+          }
+        },
+        "point_mineral": {
+          "type": "point",
+          "settings": {
+            "normal": "Nothing natural added to your water",
+            "cuh": "Copper is an essential trace mineral, and water rested in copper naturally takes on trace amounts of it"
+          }
+        },
+        "point_ritual": {
+          "type": "point",
+          "settings": {
+            "normal": "Just somewhere to keep water",
+            "cuh": "Rooted in tamra jal, the Ayurvedic ritual of keeping water in copper overnight"
+          }
+        },
+        "point_ageing": {
+          "type": "point",
+          "settings": {
+            "normal": "Scuffs, stains and holds onto old smells",
+            "cuh": "Builds a natural patina, and lemon and salt bring back the shine"
+          }
+        },
+        "point_life": {
+          "type": "point",
+          "settings": {
+            "normal": "Often thrown away once it wears out",
+            "cuh": "Made to last for years, and copper is fully recyclable"
+          }
+        }
+      },
+      "block_order": [
+        "point_material",
+        "point_contact",
+        "point_mineral",
+        "point_ritual",
+        "point_ageing",
+        "point_life"
+      ],
+      "settings": {
+        "eyebrow": "Side by side",
+        "heading": "Not all bottles are equal.",
+        "intro": "",
+        "normal_label": "A normal bottle",
+        "cuh_label": "A CuH bottle",
+        "button_label": "Shop CuH",
+        "button_link": "shopify://collections/all"
+      }
     }
   },
   "order": [
-    "cuh_hero"
+    "cuh_hero",
+    "cuh_benefit_strip",
+    "cuh_comparison"
   ]
 }
