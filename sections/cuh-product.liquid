@@ -104,6 +104,12 @@
               >
                 {%- if media.media_type == 'image' -%}
                   {%- liquid
+                    # Graphics (SVG: infographics, text) are never cropped, whatever the Image fit setting.
+                    assign img_class = 'cuh-product__image'
+                    assign media_src = media.preview_image.src | downcase | split: '?' | first
+                    if media_src contains '.svg'
+                      assign img_class = 'cuh-product__image cuh-product__image--graphic'
+                    endif
                     if forloop.first
                       assign img_loading = 'eager'
                       assign img_priority = 'high'
@@ -116,7 +122,7 @@
                     media
                     | image_url: width: 1800
                     | image_tag:
-                      class: 'cuh-product__image',
+                      class: img_class,
                       loading: img_loading,
                       fetchpriority: img_priority,
                       widths: '500, 700, 900, 1100, 1300, 1500, 1800',
@@ -159,10 +165,17 @@
                   aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
                 >
                   {%- if media -%}
+                    {%- liquid
+                      assign thumb_class = 'cuh-product__thumb-image'
+                      assign media_src = media.preview_image.src | downcase | split: '?' | first
+                      if media_src contains '.svg'
+                        assign thumb_class = 'cuh-product__thumb-image cuh-product__thumb-image--graphic'
+                      endif
+                    -%}
                     {{
                       media.preview_image
                       | image_url: width: 180
-                      | image_tag: class: 'cuh-product__thumb-image', loading: 'lazy', widths: '90, 180', sizes: 'min(72px, 16vw)', alt: ''
+                      | image_tag: class: thumb_class, loading: 'lazy', widths: '90, 180', sizes: 'min(72px, 16vw)', alt: ''
                     }}
                   {%- else -%}
                     {%- assign placeholder_name = 'product-' | append: i -%}
@@ -707,6 +720,18 @@
 
   .cuh-product__image {
     object-fit: var(--cuh-media-fit, cover);
+  }
+
+  /* SVG graphics carry text and edge-to-edge artwork, so always show them whole. */
+  .cuh-product__slide .cuh-product__image--graphic,
+  .cuh-product__thumb .cuh-product__thumb-image--graphic {
+    object-fit: contain;
+  }
+
+  /* Fill the letterbox space with the page cream (the graphics' own background) instead of grey. */
+  .cuh-product__slide:has(.cuh-product__image--graphic),
+  .cuh-product__thumb:has(.cuh-product__thumb-image--graphic) {
+    background: var(--cuh-bg);
   }
 
   .cuh-product__placeholder {
