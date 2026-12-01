@@ -65,13 +65,9 @@
             <a class="cuh-header__link" href="{{ routes.account_url }}">{{ section.settings.account_label }}</a>
           </li>
         {%- endif -%}
-        <li>
-          <a class="cuh-header__link" href="{{ routes.cart_url }}" {{ cart_drawer_attr }}>
-            {{- section.settings.bag_label }} (<span data-cuh-cart-count>{{ cart.item_count }}</span>)
-          </a>
-        </li>
       </ul>
 
+      {%- comment -%} The bag is an icon at every width (it replaced the "Bag (n)" text link from 750px). {%- endcomment -%}
       <a
         class="cuh-header__bag-icon"
         href="{{ routes.cart_url }}"
@@ -310,9 +306,13 @@
       display: flex;
     }
 
-    .cuh-header__menu-toggle,
-    .cuh-header__bag-icon {
+    .cuh-header__menu-toggle {
       display: none;
+    }
+
+    /* Sits after the Account link, spaced like the other header links. */
+    .cuh-header__bag-icon {
+      margin-inline-start: 13px;
     }
   }
 

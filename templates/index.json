@@ -43,14 +43,10 @@
         "eyebrow": "ELEMENT 29 · PURE COPPER",
         "heading": "Drink from pure copper, every day.",
         "subtext": "Handcrafted copper bottles for people who care what goes into their water. No plastic, no lining, nothing else.",
-        "primary_label": "Shop bottles",
+        "primary_label": "Shop CuH",
         "primary_link": "shopify://collections/all",
         "secondary_label": "Why copper",
-        "secondary_link": "",
-        "card_product": "the-cuh-classic",
-        "card_title": "The CuH Classic",
-        "card_detail": "1 litre",
-        "card_price_prefix": "from"
+        "secondary_link": ""
       }
     },
     "cuh_benefit_strip": {
@@ -154,18 +150,74 @@
       ],
       "settings": {
         "eyebrow": "Side by side",
-        "heading": "Not all bottles are equal.",
+        "heading": "Not all materials are equal.",
         "intro": "",
         "normal_label": "A normal bottle",
         "cuh_label": "A CuH bottle",
         "button_label": "Shop CuH",
         "button_link": "shopify://collections/all"
       }
+    },
+    "cuh_faq": {
+      "type": "cuh-faq",
+      "blocks": {
+        "q_what": {
+          "type": "question",
+          "settings": {
+            "question": "What is CuH?",
+            "answer": "<p>We make handcrafted bottles from 99.9% pure copper, for people who care what goes into their water. No plastic, no lining, nothing else.</p>"
+          }
+        },
+        "q_why": {
+          "type": "question",
+          "settings": {
+            "question": "Why copper?",
+            "answer": "<p>Keeping water in copper overnight is tamra jal, an Ayurvedic ritual that goes back centuries. Copper is an essential trace mineral, and water rested in copper naturally takes on trace amounts of it.</p>"
+          }
+        },
+        "q_plastic": {
+          "type": "question",
+          "settings": {
+            "question": "Is there really no plastic?",
+            "answer": "<p>None. There are zero plastic parts and no lining or coating, so your water only ever touches copper.</p>"
+          }
+        },
+        "q_last": {
+          "type": "question",
+          "settings": {
+            "question": "How long will it last?",
+            "answer": "<p>Our bottles are made to last for years. Copper builds a natural patina rather than wearing out, and when a bottle does reach the end of its life, copper is fully recyclable.</p>"
+          }
+        },
+        "q_returns": {
+          "type": "question",
+          "settings": {
+            "question": "Can I return my order?",
+            "answer": "<p>Yes. You have 30 days to send your bottle back. Our <a href=\"/policies/refund-policy\">refund policy</a> has the details.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q_what",
+        "q_why",
+        "q_plastic",
+        "q_last",
+        "q_returns"
+      ],
+      "settings": {
+        "hide_on_product": false,
+        "eyebrow": "About CuH",
+        "heading": "Questions about us, answered.",
+        "intro": "<p>Who we are, why copper, and what to expect when you order.</p>",
+        "link_label": "Read our money-back guarantee",
+        "link": "shopify://pages/money-back-guarantee"
+      }
     }
   },
   "order": [
     "cuh_hero",
     "cuh_benefit_strip",
-    "cuh_comparison"
+    "cuh_comparison",
+    "cuh_faq"
   ]
 }

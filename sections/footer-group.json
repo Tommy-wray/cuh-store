@@ -11,59 +11,6 @@
   "type": "footer",
   "name": "t:names.footer",
   "sections": {
-    "cuh_faq": {
-      "type": "cuh-faq",
-      "blocks": {
-        "q_lining": {
-          "type": "question",
-          "settings": {
-            "question": "Why is there no lining?",
-            "answer": "<p>A lined bottle isn't really a copper bottle: your water would only ever touch the lining. Ours is 99.9% copper inside and out.</p>"
-          }
-        },
-        "q_drinks": {
-          "type": "question",
-          "settings": {
-            "question": "What can I put in it?",
-            "answer": "<p>Plain, still water at room temperature or cooler. Juice, fizzy drinks, milk and anything hot react with copper, so keep those for another bottle.</p>"
-          }
-        },
-        "q_colour": {
-          "type": "question",
-          "settings": {
-            "question": "Why is my bottle changing colour?",
-            "answer": "<p>Copper oxidises naturally and builds a darker patina over time. It's a natural process, not a defect. Lemon juice and salt bring back the shine if you prefer it bright.</p>"
-          }
-        },
-        "q_clean": {
-          "type": "question",
-          "settings": {
-            "question": "How do I clean it?",
-            "answer": "<p>Rinse with warm water and air-dry with the cap off. Every few weeks, clean the inside with lemon juice and salt, then rinse well. Hand wash only.</p>"
-          }
-        },
-        "q_returns": {
-          "type": "question",
-          "settings": {
-            "question": "Can I return it?",
-            "answer": "<p>Yes. You have 30 days to send your bottle back. Our refund policy has the details.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "q_lining",
-        "q_drinks",
-        "q_colour",
-        "q_clean",
-        "q_returns"
-      ],
-      "settings": {
-        "hide_on_product": true,
-        "eyebrow": "Good to know",
-        "heading": "Copper questions, answered.",
-        "intro": "<p>Everything people ask us before their first copper bottle.</p>"
-      }
-    },
     "footer": {
       "type": "footer",
       "blocks": {
@@ -112,7 +59,7 @@
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
-                "type_preset": "h3",
+                "type_preset": "h4",
                 "font": "var(--font-body--family)",
                 "font_size": "",
                 "line_height": "normal",
@@ -196,6 +143,7 @@
           "settings": {
             "menu": "footer",
             "heading": "",
+            "hide_heading": true,
             "menu_spacing": 12,
             "show_as_accordion": false,
             "accordion_icon": "plus",
@@ -213,6 +161,7 @@
           "settings": {
             "menu": "main-menu",
             "heading": "",
+            "hide_heading": true,
             "menu_spacing": 12,
             "show_as_accordion": false,
             "accordion_icon": "plus",
@@ -234,10 +183,10 @@
       "name": "t:names.footer",
       "settings": {
         "section_width": "page-width",
-        "gap": 40,
+        "gap": 28,
         "background_color": "{{ settings.color_palette.color1 }}",
-        "padding-block-start": 36,
-        "padding-block-end": 36
+        "padding-block-start": 28,
+        "padding-block-end": 24
       }
     },
     "utilities": {
@@ -288,7 +237,6 @@
     }
   },
   "order": [
-    "cuh_faq",
     "footer",
     "utilities"
   ]

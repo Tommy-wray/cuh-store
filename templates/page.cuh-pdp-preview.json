@@ -208,25 +208,25 @@
             "answer": "<p>Rinse with warm water and air-dry with the cap off. Every few weeks, clean the inside with lemon juice and salt, then rinse well. Hand wash only.</p>"
           }
         },
-        "q_returns": {
+        "q_overnight": {
           "type": "question",
           "settings": {
-            "question": "Can I return it?",
-            "answer": "<p>Yes. You have 30 days to send your bottle back. Our refund policy has the details.</p>"
+            "question": "How do I use it?",
+            "answer": "<p>Fill it with fresh water in the evening and drink it through the next day. That's tamra jal, the traditional way to use copper. Empty it, rinse it and refill it with fresh water each day.</p>"
           }
         }
       },
       "block_order": [
         "q_lining",
+        "q_overnight",
         "q_drinks",
         "q_colour",
-        "q_clean",
-        "q_returns"
+        "q_clean"
       ],
       "settings": {
-        "eyebrow": "Good to know",
-        "heading": "Copper questions, answered.",
-        "intro": "<p>Everything people ask us before their first copper bottle.</p>"
+        "eyebrow": "The bottle",
+        "heading": "Bottle questions, answered.",
+        "intro": "<p>Everything people ask about using and caring for their copper bottle.</p>"
       }
     }
   },

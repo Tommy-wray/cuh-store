@@ -2,6 +2,12 @@
   assign block_settings = block.settings
   assign menu = block_settings.menu
   assign heading = block_settings.heading
+  # CuH: "Hide heading" drops the visible heading (which otherwise falls back to the menu's name);
+  # the menu keeps its accessible name via aria-label.
+  assign heading_hidden = block_settings.hide_heading
+  if heading == blank and menu.title == blank
+    assign heading_hidden = true
+  endif
   assign show_as_accordion = block_settings.show_as_accordion
   if show_as_accordion == true and block_settings.accordion_dividers == true
     assign dividers_enabled = true
@@ -46,7 +52,7 @@
       {% endif %}
       {{ block.shopify_attributes }}
     >
-      <summary class="menu__heading{% if heading == blank and menu.title == blank %} menu__heading--empty{% endif %} {{ block_settings.heading_preset }}">
+      <summary class="menu__heading{% if heading_hidden %} menu__heading--empty{% endif %} {{ block_settings.heading_preset }}">
         <span class="menu__heading__default">{{ heading | default: menu.title }}</span>
         <span class="menu__heading__accordion">
           {{ heading | default: menu.title }}
@@ -64,8 +70,8 @@
 
       <nav
         class="details-content"
-        {% if heading == blank %}
-          aria-label="{{ menu.title | escape }}"
+        {% if heading == blank or heading_hidden %}
+          aria-label="{{ heading | default: menu.title | escape }}"
         {% endif %}
       >
         {% if menu %}
@@ -164,6 +170,13 @@
       "type": "text",
       "id": "heading",
       "label": "t:settings.heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_heading",
+      "label": "Hide heading",
+      "info": "Removes the visible heading, including the menu name shown when Heading is empty.",
+      "default": false
     },
     {
       "type": "header",

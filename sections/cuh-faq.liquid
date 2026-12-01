@@ -21,17 +21,29 @@
       {%- endif -%}
     </div>
 
-    {%- if section.blocks.size > 0 -%}
-      <div class="cuh-faq__list">
-        {%- for block in section.blocks -%}
-          <details class="cuh-accordion cuh-faq__item" {{ block.shopify_attributes }}>
-            <summary class="cuh-accordion__summary cuh-faq__question">
-              <span class="cuh-accordion__heading">{{ block.settings.question }}</span>
-              <span class="cuh-accordion__marker" aria-hidden="true"></span>
-            </summary>
-            <div class="cuh-accordion__content cuh-rte">{{ block.settings.answer }}</div>
-          </details>
-        {%- endfor -%}
+    {%- if section.blocks.size > 0 or s.link_label != blank -%}
+      <div class="cuh-faq__body">
+        {%- if section.blocks.size > 0 -%}
+          <div class="cuh-faq__list">
+            {%- for block in section.blocks -%}
+              <details class="cuh-accordion cuh-faq__item" {{ block.shopify_attributes }}>
+                <summary class="cuh-accordion__summary cuh-faq__question">
+                  <span class="cuh-accordion__heading">{{ block.settings.question }}</span>
+                  <span class="cuh-accordion__marker" aria-hidden="true"></span>
+                </summary>
+                <div class="cuh-accordion__content cuh-rte">{{ block.settings.answer }}</div>
+              </details>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+        {%- if s.link_label != blank and s.link != blank -%}
+          <a class="cuh-faq__link" href="{{ s.link }}">
+            {{- s.link_label -}}
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        {%- endif -%}
       </div>
     {%- endif -%}
   </div>
@@ -96,9 +108,56 @@
     margin: 0;
   }
 
+  .cuh-faq__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    min-width: 0;
+  }
+
   .cuh-faq__list {
+    align-self: stretch;
     min-width: 0;
     border-top: 1px solid var(--cuh-border);
+  }
+
+  /* Follow-on link under the questions (e.g. the money-back guarantee page). */
+  .cuh-faq__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--cuh-copper);
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  .cuh-faq__link svg {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .cuh-faq__link:hover {
+    color: var(--cuh-text);
+  }
+
+  .cuh-faq__link:hover svg {
+    transform: translateX(3px);
+  }
+
+  .cuh-faq__link:focus-visible {
+    outline: 2px solid var(--cuh-copper);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cuh-faq__link svg {
+      transition: none;
+    }
   }
 
   .cuh-faq__question {
@@ -155,6 +214,17 @@
       "id": "intro",
       "label": "Intro",
       "default": "<p>Everything people ask us before their first copper bottle.</p>"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "info": "Shown under the questions. Leave empty to hide the link."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
     }
   ],
   "blocks": [

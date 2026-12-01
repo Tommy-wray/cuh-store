@@ -67,6 +67,7 @@
 {%- if real_count > 0 or request.design_mode -%}
   <script src="{{ 'cuh-customer-stories.js' | asset_url }}" type="module"></script>
   <div
+    id="reviews"
     class="cuh-stories cuh-stories--{{ s.background }}"
     style="--cuh-story-ratio: {{ media_ratio }};"
   >
