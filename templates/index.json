@@ -46,7 +46,8 @@
         "primary_label": "Shop CuH",
         "primary_link": "shopify://collections/all",
         "secondary_label": "Why copper",
-        "secondary_link": ""
+        "secondary_link": "",
+        "image": "shopify://shop_images/Candid_park_sip_with_copper_bottle_533b887e-1161-487c-9091-431a6cd78fb0.png"
       }
     },
     "cuh_benefit_strip": {
@@ -154,6 +155,8 @@
         "intro": "",
         "normal_label": "A normal bottle",
         "cuh_label": "A CuH bottle",
+        "normal_image": "shopify://shop_images/image_2.webp",
+        "cuh_image": "shopify://shop_images/Polished_copper_bottle_with_CuH_engraving.png",
         "button_label": "Shop CuH",
         "button_link": "shopify://collections/all"
       }
